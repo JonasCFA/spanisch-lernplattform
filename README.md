@@ -48,3 +48,5 @@ Die Intervalle sind eine pragmatische Startkonfiguration, keine für jede Person
 - “Optimizing distributed practice online.” *Studies in Second Language Acquisition*, Cambridge University Press. [Studienseite](https://www.cambridge.org/core/journals/studies-in-second-language-acquisition/article/optimizing-distributed-practice-online/C833408A4C3BAD939CA39EA734423BB7). Der untersuchte L2-Wortschatz profitierte von verteilter Übung gegenüber geballtem Üben; Abstände sollten zur gewünschten Behaltensdauer passen.
 
 Die Wortauswahl ergänzt importierte Kurswörter mit thematischem B2/C1-Wortschatz. Grammatik ist getrennt nach Themenbereichen organisiert, durchsuchbar und mit Kontrasten, Beispielen und typischen Fallstricken versehen. Die Inhalte sind Lernstützen und ersetzen keine kontextbezogene Erklärung durch deine Lehrkraft.
+
+Pages deployment trigger
