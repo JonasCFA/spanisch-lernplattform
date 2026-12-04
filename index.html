@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f6f5f0">
-    <title>Claro — Spanisch lernen, das bleibt</title>
+    <title>Claro — Vom Verstehen zum Sprechen</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
   </head>
@@ -41,7 +41,7 @@
           <div class="welcome-row">
             <div>
               <p class="eyebrow">¡HOLA! SCHÖN, DASS DU DA BIST</p>
-              <h1>Spanisch, das <em>bleibt.</em></h1>
+              <h1>Vom Verstehen <em>zum Sprechen.</em></h1>
               <p class="intro">Ein klarer Kopf für Grammatik. Ein gutes Gedächtnis für Wörter. Mehr Mut zum Sprechen.</p>
             </div>
             <div class="date-pill"><span class="sun-icon">☼</span><span id="today-label"></span></div>
@@ -68,7 +68,7 @@
           </div>
           <div class="stats-grid">
             <article class="stat-card"><div class="stat-icon mint">◷</div><div class="stat-number" id="stat-due">0</div><div class="stat-label">Wörter heute fällig</div><div class="stat-foot">Kurze Einheiten reichen.</div></article>
-            <article class="stat-card"><div class="stat-icon peach">✳</div><div class="stat-number" id="stat-known">0</div><div class="stat-label">Wörter im Langzeitgedächtnis</div><div class="stat-foot">Durch aktives Erinnern gefestigt.</div></article>
+            <article class="stat-card"><div class="stat-icon peach">✳</div><div class="stat-number" id="stat-known">0</div><div class="stat-label">Wörter gefestigt</div><div class="stat-foot">Ab Stufe 4 (mindestens 14 Tage Abstand).</div></article>
             <article class="stat-card"><div class="stat-icon lavender">↗</div><div class="stat-number" id="stat-added">0</div><div class="stat-label">Wörter in deiner Sammlung</div><div class="stat-foot">Kurswörter plus passende Ergänzungen.</div></article>
           </div>
 
@@ -89,7 +89,7 @@
               <span class="path-link">Zur Grammatikübersicht <b>→</b></span>
             </button>
           </div>
-          <footer class="research-note"><span>✦</span><p><b>Warum aktives Abrufen?</b> Wörter selbst aus dem Gedächtnis zu holen und danach Feedback zu bekommen, ist wirksamer fürs Behalten als bloßes Wiederlesen. Claro verteilt Wiederholungen über wachsende Abstände.</p><button data-page="vocab">So funktioniert's <span>→</span></button></footer>
+          <footer class="research-note"><span>✦</span><p><b>Warum aktives Abrufen?</b> Verteilter Abruf mit Feedback unterstützt langfristiges Behalten. Die gewählten Stufen sind ein praktischer Startplan, keine wissenschaftlich als optimal belegten Einzelabstände. <a href="https://doi.org/10.1177/13621688211053525" target="_blank" rel="noopener noreferrer">Studie zu Fremdsprachenvokabeln ↗</a></p><button data-page="vocab">Zum Wortschatz <span>→</span></button></footer>
         </section>
 
         <section class="page" id="page-vocab">
@@ -99,15 +99,20 @@
           </div>
           <div class="import-explanation">CSV, JSON, Text, Markdown oder Obsidian-Canvas (.canvas) · Verarbeitung nur in diesem Browser</div>
           <div id="import-results" aria-live="polite"></div>
+          <div class="level-overview">
+            <div class="level-overview-heading"><div><p class="eyebrow">DEINE LERNSTUFEN</p><h2>Wie gut sitzen deine Wörter?</h2></div><span>Zum Filtern eine Stufe wählen</span></div>
+            <div class="level-grid" id="level-grid" aria-label="Wortschatz nach Lernstufe"></div>
+            <p class="level-explanation">„Gut“ steigt eine Stufe, „Leicht“ zwei Stufen auf. „Schwer“ wiederholt die Stufe, „Noch nicht“ beginnt erneut. Gefestigt bedeutet Stufe 4 oder höher – keine Garantie für dauerhaftes Wissen. <a href="https://www.cambridge.org/core/journals/studies-in-second-language-acquisition/article/optimizing-distributed-practice-online/C833408A4C3BAD939CA39EA734423BB7" target="_blank" rel="noopener noreferrer">Forschung zu Lernabständen ↗</a></p>
+          </div>
           <div class="vocab-toolbar">
             <div class="filter-tabs" role="tablist" aria-label="Wortschatz filtern">
               <button class="filter-tab active" data-filter="all">Alle <span id="filter-all-count">0</span></button>
               <button class="filter-tab" data-filter="due">Heute fällig <span id="filter-due-count">0</span></button>
               <button class="filter-tab" data-filter="new">Noch neu</button>
             </div>
-            <div class="toolbar-actions"><label class="search-box"><span>⌕</span><input id="vocab-search" type="search" placeholder="Wort suchen…"></label><button class="button button-dark study-button" id="study-button">Jetzt wiederholen <span>→</span></button></div>
+            <div class="toolbar-actions"><label class="search-box"><span>⌕</span><input id="vocab-search" type="search" placeholder="Wort suchen…"></label><button class="direction-button" id="review-mode-toolbar" type="button" aria-label="Abfragerichtung Deutsch nach Spanisch. Richtung wechseln">Deutsch → Spanisch ↻</button><button class="button button-dark study-button" id="study-button">Jetzt wiederholen <span>→</span></button></div>
           </div>
-          <div class="vocab-summary"><span><span class="summary-dot"></span> <b id="collection-total">0</b> Wörter in deiner Sammlung</span><span>Kurswörter werden thematisch mit B2/C1-Wörtern ergänzt</span></div>
+          <div class="vocab-summary"><span><span class="summary-dot"></span> <b id="collection-total">0</b> Wörter in deiner Sammlung</span><span>Bei unterstützten Themen werden passende Wörter ergänzt</span></div>
           <div class="vocab-list" id="vocab-list"></div>
           <div class="empty-state hidden" id="vocab-empty"><div>✳</div><h3>Hier ist gerade noch nichts.</h3><p>Importiere deine Kurswörter oder ändere den Filter.</p></div>
           <div class="review-panel hidden" id="review-panel">
@@ -131,9 +136,9 @@
             <div><p class="eyebrow">DIE STRUKTUR HINTER DER SPRACHE</p><h1>Grammatik mit <em>Zusammenhang.</em></h1><p class="intro">Keine lose Regeln-Sammlung: Finde Themen, vergleiche Formen und sieh, wie sie im echten Spanisch zusammenspielen.</p></div>
           </div>
           <div class="grammar-tools"><label class="search-box grammar-search"><span>⌕</span><input id="grammar-search" type="search" placeholder="Thema, Form oder Beispiel suchen…"></label><div class="filter-tabs grammar-filters" role="tablist" aria-label="Grammatik nach Bereich filtern"><button class="filter-tab active" data-grammar-filter="all">Alle Themen</button><button class="filter-tab" data-grammar-filter="tenses">Zeitformen</button><button class="filter-tab" data-grammar-filter="complex">Komplexe Strukturen</button><button class="filter-tab" data-grammar-filter="connectors">Satzbau &amp; Verknüpfung</button></div></div>
-          <div class="grammar-intro"><span class="grammar-intro-icon">↗</span><p><b>Ein Vorschlag für deinen Lernweg</b><br>Festige erst den Kontrast der Vergangenheitsformen, dann arbeite dich über den Subjuntivo zu komplexen Satzverknüpfungen vor.</p><span class="grammar-level">B2 / C1</span></div>
+          <div class="grammar-intro"><span class="grammar-intro-icon">↗</span><p><b>Deine Unterlagen im Zusammenhang · Spanisch aus Kolumbien</b><br>Erkannte Kursthemen und passende Grundlagen erscheinen hier. Bei der Anrede im Plural nutzen wir ustedes mit der 3. Person Plural. Ergänzungen sind als Vorschlag gekennzeichnet.</p><span class="grammar-level">B2 / C1</span></div>
           <div class="grammar-grid" id="grammar-grid"></div>
-          <div class="empty-state hidden" id="grammar-empty"><div>⌕</div><h3>Kein Thema gefunden.</h3><p>Versuche einen anderen Suchbegriff.</p></div>
+          <div class="empty-state hidden" id="grammar-empty"><div>⌕</div><h3>Kein Thema gefunden.</h3><p>Importiere Unterrichtsnotizen mit einem Grammatikthema oder ändere deine Suche.</p></div>
           <footer class="grammar-footnote">Die Übersichten sind Lernstützen. Verben, Bedeutung und Kontext können die passende Form verändern – prüfe knifflige Beispiele gern mit deiner Lehrkraft.</footer>
         </section>
       </main>

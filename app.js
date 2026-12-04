@@ -3,30 +3,58 @@
 const STORAGE_KEY = "claro-spanish-v1";
 const DAY = 24 * 60 * 60 * 1000;
 
-const seedWords = [
-  { spanish: "plantear", german: "aufwerfen; vorschlagen", topic: "Diskussion", example: "Quisiera plantear una cuestión importante.", exampleDe: "Ich möchte eine wichtige Frage aufwerfen." },
-  { spanish: "llevar a cabo", german: "durchführen; umsetzen", topic: "Handeln", example: "El equipo llevó a cabo el proyecto con éxito.", exampleDe: "Das Team setzte das Projekt erfolgreich um." },
-  { spanish: "darse cuenta de", german: "bemerken; sich bewusst werden", topic: "Reflexion", example: "Me di cuenta de que tenía razón.", exampleDe: "Mir wurde klar, dass er recht hatte." },
-  { spanish: "aprovechar", german: "nutzen; ausnutzen", topic: "Handeln", example: "Hay que aprovechar esta oportunidad.", exampleDe: "Man muss diese Gelegenheit nutzen." },
-  { spanish: "a pesar de", german: "trotz", topic: "Verknüpfung", example: "A pesar de las dificultades, seguimos adelante.", exampleDe: "Trotz der Schwierigkeiten machen wir weiter." },
-  { spanish: "sin embargo", german: "jedoch; dennoch", topic: "Verknüpfung", example: "Es una solución sencilla; sin embargo, no es barata.", exampleDe: "Es ist eine einfache Lösung, jedoch keine günstige." },
-  { spanish: "fomentar", german: "fördern", topic: "Gesellschaft", example: "La iniciativa fomenta el diálogo entre generaciones.", exampleDe: "Die Initiative fördert den Dialog zwischen Generationen." },
-  { spanish: "afrontar", german: "bewältigen; sich stellen", topic: "Handeln", example: "Tenemos que afrontar este reto juntos.", exampleDe: "Wir müssen diese Herausforderung gemeinsam angehen." },
-  { spanish: "tener en cuenta", german: "berücksichtigen", topic: "Diskussion", example: "Debemos tener en cuenta las consecuencias.", exampleDe: "Wir müssen die Folgen berücksichtigen." },
-  { spanish: "por lo tanto", german: "deshalb; folglich", topic: "Verknüpfung", example: "No hay plazas; por lo tanto, tendremos que esperar.", exampleDe: "Es gibt keine Plätze; deshalb müssen wir warten." },
-  { spanish: "lograr", german: "erreichen; schaffen", topic: "Handeln", example: "Logró expresar sus ideas con claridad.", exampleDe: "Sie schaffte es, ihre Gedanken klar auszudrücken." },
-  { spanish: "destacar", german: "hervorheben; auffallen", topic: "Diskussion", example: "Me gustaría destacar dos aspectos.", exampleDe: "Ich möchte zwei Aspekte hervorheben." },
-  { spanish: "imprescindible", german: "unverzichtbar", topic: "Argumentieren", example: "Es imprescindible invertir en educación.", exampleDe: "Es ist unerlässlich, in Bildung zu investieren." },
-  { spanish: "en cambio", german: "hingegen; dagegen", topic: "Verknüpfung", example: "Mi hermana prefiere el campo; yo, en cambio, la ciudad.", exampleDe: "Meine Schwester bevorzugt das Land; ich dagegen die Stadt." },
-  { spanish: "el bienestar", german: "das Wohlbefinden", topic: "Gesellschaft", example: "El bienestar depende de muchos factores.", exampleDe: "Das Wohlbefinden hängt von vielen Faktoren ab." },
-  { spanish: "sostenible", german: "nachhaltig", topic: "Gesellschaft", example: "Buscamos una alternativa más sostenible.", exampleDe: "Wir suchen nach einer nachhaltigeren Alternative." },
-  { spanish: "matizar", german: "nuancieren; differenzieren", topic: "Argumentieren", example: "Conviene matizar esta afirmación.", exampleDe: "Diese Aussage sollte man differenzieren." },
-  { spanish: "el planteamiento", german: "der Ansatz; die Herangehensweise", topic: "Argumentieren", example: "El planteamiento del problema es fundamental.", exampleDe: "Der Ansatz zur Problemstellung ist entscheidend." },
-  { spanish: "conllevar", german: "mit sich bringen", topic: "Argumentieren", example: "La decisión conlleva ciertos riesgos.", exampleDe: "Die Entscheidung bringt gewisse Risiken mit sich." },
-  { spanish: "el entorno", german: "das Umfeld; die Umgebung", topic: "Gesellschaft", example: "El entorno influye en nuestro aprendizaje.", exampleDe: "Das Umfeld beeinflusst unser Lernen." }
-];
+const LEVEL_INTERVALS = [0, 1, 3, 7, 14, 30, 90];
 
 const grammarTopics = [
+  {
+    id: "articulos", number: "01", title: "Artikel & grammatisches Geschlecht", category: "complex",
+    subtitle: "El / la und un / una – mit Plural und wichtigen Ausnahmen.",
+    rule: "Bestimmt: <b>el / la</b>, im Plural <b>los / las</b>. Unbestimmt: <b>un / una</b>, im Plural <b>unos / unas</b>. Wörter auf -o sind häufig männlich, auf -a oder -ción häufig weiblich; Ausnahmen sind zahlreich. Ein feminines Nomen mit betontem anlautendem a erhält im Singular unmittelbar davor meist <b>el</b>, bleibt aber feminin.",
+    examples: [["<u>el</u> libro / <u>los</u> libros; <u>la</u> casa / <u>las</u> casas", "das Buch / die Bücher; das Haus / die Häuser"], ["<u>un</u> libro / <u>una</u> casa", "ein Buch / ein Haus"], ["<u>el</u> agua fría / <u>las</u> aguas frías", "das kalte Wasser / die kalten Wasser"]],
+    tip: "Lerne Nomen mit Artikel: la gente und la leche sind feminin; el camión ist maskulin."
+  },
+  {
+    id: "kontraktionen", number: "02", title: "Kontraktionen: al & del", category: "connectors",
+    subtitle: "Präposition und bestimmter Artikel in einer Form.",
+    rule: "<b>a + el = al</b> und <b>de + el = del</b>. Mit la, los und las werden keine solchen Kontraktionen gebildet. Bei Eigennamen mit El im Namen bleibt der Artikel getrennt, etwa a El Cairo.",
+    examples: [["Voy <u>al</u> parque.", "Ich gehe in den Park."], ["El nombre <u>del</u> perro.", "Der Name des Hundes."]],
+    tip: "Nicht verwechseln: él mit Akzent ist das Pronomen „er“ und wird nicht zu al oder del."
+  },
+  {
+    id: "fragen", number: "03", title: "Fragewörter & Akzente", category: "connectors",
+    subtitle: "Qué, quién, dónde und andere Fragewörter.",
+    rule: "Interrogative Formen wie <b>qué, quién, dónde, cuál, cómo, por qué</b> und <b>cuánto</b> tragen einen Akzent – auch in indirekten Fragen. Spanische direkte Fragen stehen zwischen ¿ und ?.",
+    examples: [["¿<u>A qué</u> hora te levantas?", "Um wie viel Uhr stehst du auf?"], ["¿<u>Para qué</u> sirve?", "Wofür ist das?"], ["No sé <u>dónde</u> está.", "Ich weiß nicht, wo es ist."]],
+    tip: "¿Por qué? fragt nach einem Grund; porque ohne Akzent bedeutet meistens „weil“."
+  },
+  {
+    id: "regelmaessige-verben", number: "04", title: "Regelmäßige Verben auf -ar, -er und -ir", category: "tenses",
+    subtitle: "Drei Konjugationsgruppen im Präsens.",
+    rule: "Bei regelmäßigen Verben ersetzt du die Infinitivendung durch die passende Personalendung. Beispiele in der 1. Person Singular: habl<b>o</b>, com<b>o</b>, viv<b>o</b>. In Kolumbien verwendet man für mehrere Angesprochene <b>ustedes</b> mit der 3. Person Plural.",
+    examples: [["Yo habl<u>o</u>; tú habl<u>as</u>; usted habl<u>a</u>; ustedes habl<u>an</u>.", "Ich spreche; du sprichst; Sie sprechen; ihr / Sie sprechen."], ["Ustedes com<u>en</u> y viv<u>en</u> aquí.", "Ihr esst und lebt hier."]],
+    tip: "Reflexive Verben wie levantarse benötigen zusätzlich das passende Pronomen: me levanto, ustedes se levantan."
+  },
+  {
+    id: "anrede", number: "01", title: "Anrede in Kolumbien: tú, usted & ustedes", category: "complex",
+    subtitle: "Ustedes statt vosotros: Anrede im Plural mit der 3. Person Plural.",
+    rule: "In Kolumbien verwendet man für mehrere Angesprochene <b>ustedes</b> mit der 3. Person Plural: ustedes hablan, tienen, son. <b>Usted</b> steht mit der 3. Person Singular: usted habla. Im Singular kommen je nach Region, Situation und Beziehung auch <b>tú</b> und <b>vos</b> vor; usted kann ebenfalls unter Vertrauten verwendet werden.",
+    examples: [["¿<u>Ustedes tienen</u> tiempo?", "Habt ihr Zeit? / Haben Sie Zeit? (mehrere Personen)"], ["¿<u>Usted tiene</u> tiempo?", "Hast du / Haben Sie Zeit? (eine Person)"], ["¿<u>Tú tienes</u> tiempo?", "Hast du Zeit?"]],
+    tip: "Bei ustedes nutzt du auch Formen wie se und su: ¿Ustedes se van? Vos-Formen unterscheiden sich regional."
+  },
+  {
+    id: "presente", number: "01", title: "Presente: die Gegenwart", category: "tenses",
+    subtitle: "Grundlage für Gegenwart, Gewohnheiten und Verbformen.",
+    rule: "Das <b>Presente de Indicativo</b> beschreibt Gegenwärtiges und Gewohnheiten. Regelmäßige Verben erhalten je nach Endung -ar, -er oder -ir unterschiedliche Personalendungen. Für mehrere Angesprochene nutzt du in Kolumbien <b>ustedes</b> mit der dritten Person Plural.",
+    examples: [["<u>Hablo</u> español todos los días.", "Ich spreche jeden Tag Spanisch."], ["<u>Vivimos</u> en Bogotá.", "Wir leben in Bogotá."], ["¿Ustedes <u>hablan</u> español?", "Sprecht ihr Spanisch?"]],
+    tip: "Achte auch auf häufige unregelmäßige Formen wie soy, voy und tengo."
+  },
+  {
+    id: "perfecto", number: "02", title: "Pretérito perfecto compuesto", category: "tenses",
+    subtitle: "Vergangenes mit Bezug zur Gegenwart.",
+    rule: "Das <b>Perfekt</b> wird mit der Gegenwartsform von haber und dem Partizip gebildet. Es wird häufig für Vergangenes mit Gegenwartsbezug verwendet; der Gebrauch variiert regional, auch innerhalb Kolumbiens. Frage deine Lehrkraft nach ihren bevorzugten Formen.",
+    examples: [["Hoy <u>he estudiado</u> español.", "Heute habe ich Spanisch gelernt."]],
+    tip: "Vergleiche bei der Wahl der Vergangenheitsform Zeitbezug und regionale Verwendung."
+  },
   {
     id: "pasados", number: "01", title: "Vergangenheit: Indefinido & Imperfecto", category: "tenses",
     subtitle: "Abgeschlossene Ereignisse und Beschreibungen im Kontrast.",
@@ -101,6 +129,36 @@ const grammarTopics = [
 
 const contextualVocabulary = [
   {
+    pattern: /\b(verdura|verduras|vegetal|vegetales|gemuse|tomate|tomaten|zanahoria|mohrrube|karotte|pimiento|paprika|pepino|gurke|cebolla|zwiebel|brocoli|brokkoli|berenjena|aubergine)\b/,
+    words: [
+      { spanish: "la zanahoria", german: "die Karotte", topic: "Gemüse", example: "Corto una zanahoria para la ensalada.", exampleDe: "Ich schneide eine Karotte für den Salat." },
+      { spanish: "el pimiento", german: "die Paprika", topic: "Gemüse", example: "El pimiento es rojo.", exampleDe: "Die Paprika ist rot." },
+      { spanish: "el pepino", german: "die Gurke", topic: "Gemüse", example: "Añade pepino a la ensalada.", exampleDe: "Füge Gurke zum Salat hinzu." },
+      { spanish: "la cebolla", german: "die Zwiebel", topic: "Gemüse", example: "Necesitamos una cebolla.", exampleDe: "Wir brauchen eine Zwiebel." },
+      { spanish: "el brócoli", german: "der Brokkoli", topic: "Gemüse", example: "Me gusta el brócoli al vapor.", exampleDe: "Ich mag gedünsteten Brokkoli." },
+      { spanish: "la berenjena", german: "die Aubergine", topic: "Gemüse", example: "La berenjena está en el horno.", exampleDe: "Die Aubergine ist im Ofen." }
+    ]
+  },
+  {
+    pattern: /\b(fruta|frutas|obst|manzana|apfel|pera|birne|platano|banane|naranja|orange|fresa|erdbeere)\b/,
+    words: [
+      { spanish: "la manzana", german: "der Apfel", topic: "Obst", example: "La manzana está madura.", exampleDe: "Der Apfel ist reif." },
+      { spanish: "la pera", german: "die Birne", topic: "Obst", example: "Compro una pera.", exampleDe: "Ich kaufe eine Birne." },
+      { spanish: "el plátano", german: "die Banane", topic: "Obst", example: "Desayuno un plátano.", exampleDe: "Ich esse eine Banane zum Frühstück." },
+      { spanish: "la naranja", german: "die Orange", topic: "Obst", example: "La naranja es dulce.", exampleDe: "Die Orange ist süß." },
+      { spanish: "la fresa", german: "die Erdbeere", topic: "Obst", example: "Las fresas están frescas.", exampleDe: "Die Erdbeeren sind frisch." }
+    ]
+  },
+  {
+    pattern: /\b(viaje|viajar|reisen|reise|aeropuerto|flughafen|estacion|bahnhof|maleta|koffer|vuelo|flug)\b/,
+    words: [
+      { spanish: "el equipaje", german: "das Gepäck", topic: "Reisen", example: "¿Dónde recojo el equipaje?", exampleDe: "Wo hole ich das Gepäck ab?" },
+      { spanish: "el retraso", german: "die Verspätung", topic: "Reisen", example: "El vuelo tiene retraso.", exampleDe: "Der Flug hat Verspätung." },
+      { spanish: "la reserva", german: "die Reservierung", topic: "Reisen", example: "Tengo una reserva a mi nombre.", exampleDe: "Ich habe eine Reservierung auf meinen Namen." },
+      { spanish: "el alojamiento", german: "die Unterkunft", topic: "Reisen", example: "Buscamos alojamiento cerca del centro.", exampleDe: "Wir suchen eine Unterkunft nahe dem Zentrum." }
+    ]
+  },
+  {
     pattern: /\b(sociedad|sociedades|gesellschaft|social|comunidad|gemeinde|desigualdad|educacion|bildung|familia|familien|participacion|teilhabe)\b/,
     words: [
       { spanish: "la desigualdad", german: "die Ungleichheit", topic: "Gesellschaft", example: "La desigualdad sigue siendo un reto importante.", exampleDe: "Ungleichheit bleibt eine wichtige Herausforderung." },
@@ -159,25 +217,43 @@ function makeWord(word, source = "curated") {
     dueAt: 0,
     interval: 0,
     reps: 0,
-    lapses: 0
+    lapses: 0,
+    level: 0
   };
 }
+
+let needsVocabularyReset = false;
 
 function loadState() {
   try {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    if (stored && Array.isArray(stored.words)) return { words: stored.words, reviewedToday: stored.reviewedToday || 0, reviewDate: stored.reviewDate || "", grammarNotes: stored.grammarNotes || [], importReports: stored.importReports || [] };
+    if (stored && Array.isArray(stored.words)) {
+      needsVocabularyReset = !(stored.learningVersion >= 3);
+      const words = (needsVocabularyReset ? [] : stored.words).map((word) => ({
+        ...word,
+        level: Number.isInteger(word.level) && word.level >= 0 && word.level < LEVEL_INTERVALS.length ? word.level : levelFromInterval(word.interval)
+      }));
+      return { ...stored, words, learningVersion: 3, reviewedToday: needsVocabularyReset ? 0 : stored.reviewedToday || 0, reviewDate: needsVocabularyReset ? "" : stored.reviewDate || "", grammarNotes: stored.grammarNotes || [], importReports: stored.importReports || [] };
+    }
   } catch (error) {
     console.error("Could not read the saved Claro learning state.", error);
   }
-  return { words: seedWords.map((word) => makeWord(word)), reviewedToday: 0, reviewDate: "", grammarNotes: [], importReports: [] };
+  return { words: [], learningVersion: 3, reviewedToday: 0, reviewDate: "", grammarNotes: [], importReports: [] };
+}
+
+function levelFromInterval(interval) {
+  let level = 0;
+  for (let i = 1; i < LEVEL_INTERVALS.length; i += 1) {
+    if (interval >= LEVEL_INTERVALS[i]) level = i;
+  }
+  return level;
 }
 
 let state = loadState();
 let activeFilter = "all";
 let reviewQueue = [];
 let reviewIndex = 0;
-let reviewReverse = false;
+let reviewReverse = state.reviewReverse === true;
 let grammarFilter = "all";
 let toastTimer;
 
@@ -219,7 +295,7 @@ function navigate(page) {
 
 function renderStats() {
   const due = state.words.filter(isDue).length;
-  const known = state.words.filter((word) => word.reps >= 3 && word.interval >= 7).length;
+  const known = state.words.filter((word) => word.level >= 4).length;
   document.querySelector("#stat-due").textContent = due;
   document.querySelector("#stat-known").textContent = known;
   document.querySelector("#stat-added").textContent = state.words.length;
@@ -239,11 +315,23 @@ function renderStats() {
 function wordMatchesFilter(word) {
   if (activeFilter === "due") return isDue(word);
   if (activeFilter === "new") return !word.reps;
+  if (activeFilter.startsWith("level:")) return word.level === Number(activeFilter.slice(6));
   return true;
+}
+
+function renderLevels() {
+  const labels = ["Neu / erneut", "1 Tag", "3 Tage", "7 Tage", "14 Tage", "30 Tage", "90 Tage"];
+  document.querySelector("#level-grid").innerHTML = labels.map((label, level) => {
+    const words = state.words.filter((word) => word.level === level);
+    const due = words.filter(isDue).length;
+    return `<button class="level-item ${activeFilter === `level:${level}` ? "active" : ""}" data-level="${level}" aria-pressed="${activeFilter === `level:${level}`}"><span>STUFE ${level}</span><strong>${words.length}</strong><small>${label} · ${due} fällig</small></button>`;
+  }).join("");
 }
 
 function renderVocabulary() {
   renderStats();
+  renderLevels();
+  renderReviewDirection();
   const query = document.querySelector("#vocab-search").value.trim().toLocaleLowerCase("de");
   const words = state.words.filter(wordMatchesFilter).filter((word) =>
     [word.spanish, word.german, word.topic, word.example].some((value) => String(value || "").toLocaleLowerCase("de").includes(query))
@@ -254,25 +342,56 @@ function renderVocabulary() {
       <div class="vocab-word">${escapeHTML(word.spanish)}</div>
       <div class="vocab-translation">${escapeHTML(word.german)}</div>
       <div class="vocab-example">${word.example ? `${escapeHTML(word.example)}<span>${escapeHTML(word.exampleDe || "")}</span>` : "<span>Noch kein Beispielsatz</span>"}</div>
-      <div class="vocab-meta"><span class="topic-chip">${escapeHTML(word.topic)}</span><span class="topic-chip source-chip">${word.source === "canvas" ? "Kurs" : word.source === "suggested" ? "Themenvorschlag" : "Ergänzung"}</span></div>
+      <div class="vocab-meta"><span class="topic-chip">${escapeHTML(word.topic)}</span><span class="topic-chip">Stufe ${word.level}</span><span class="topic-chip source-chip">${word.source === "canvas" ? "Kurs" : word.source === "suggested" ? "Themenvorschlag" : "Ergänzung"}</span></div>
     </article>`).join("");
   document.querySelector("#vocab-empty").classList.toggle("hidden", words.length > 0);
   list.classList.toggle("hidden", words.length === 0);
 }
 
+function renderReviewDirection() {
+  const label = reviewReverse ? "Spanisch → Deutsch" : "Deutsch → Spanisch";
+  for (const selector of ["#review-mode", "#review-mode-toolbar"]) {
+    const button = document.querySelector(selector);
+    button.textContent = `${label} ↻`;
+    button.setAttribute("aria-label", `Abfragerichtung ${label}. Richtung wechseln`);
+  }
+}
+
+function toggleReviewDirection() {
+  const previous = reviewReverse;
+  reviewReverse = !reviewReverse;
+  state.reviewReverse = reviewReverse;
+  if (!saveState()) {
+    reviewReverse = previous;
+    state.reviewReverse = previous;
+    return;
+  }
+  renderReviewDirection();
+  if (!document.querySelector("#review-panel").classList.contains("hidden")) renderReviewCard();
+}
+
 function renderGrammar() {
   const query = document.querySelector("#grammar-search").value.trim().toLocaleLowerCase("de");
+  const courseTopics = new Set(state.grammarNotes.map((note) => note.topicId));
+  const visibleTopics = new Set(courseTopics);
+  const prerequisites = {
+    "regelmaessige-verben": ["anrede", "presente"], kontraktionen: ["articulos"],
+    presente: ["anrede"], perfecto: ["anrede", "presente"], pasados: ["anrede", "presente", "perfecto"], subjuntivo: ["anrede", "presente"],
+    "subjuntivo-tiempo": ["anrede", "presente", "subjuntivo"], konditional: ["anrede", "presente", "subjuntivo"],
+    relativzeiten: ["anrede", "presente", "pasados", "subjuntivo"], periphrasen: ["anrede", "presente"]
+  };
+  for (const id of courseTopics) for (const related of prerequisites[id] || []) visibleTopics.add(related);
   const topics = grammarTopics.filter((topic) => {
     const matchesFilter = grammarFilter === "all" || topic.category === grammarFilter;
     const notes = state.grammarNotes.filter((note) => note.topicId === topic.id);
     const content = `${topic.title} ${topic.subtitle} ${topic.rule} ${topic.examples.flat().join(" ")} ${topic.tip} ${notes.map((note) => note.text).join(" ")}`.toLocaleLowerCase("de");
-    return matchesFilter && content.includes(query);
+    return visibleTopics.has(topic.id) && matchesFilter && content.includes(query);
   });
   document.querySelector("#grammar-grid").innerHTML = topics.map((topic) => `
     <details class="grammar-card">
       <summary class="grammar-card-head">
         <span class="grammar-number">${topic.number}</span>
-        <span class="grammar-card-title"><h3>${escapeHTML(topic.title)}</h3><p>${escapeHTML(topic.subtitle)}</p></span>
+        <span class="grammar-card-title"><h3>${escapeHTML(topic.title)}</h3><p>${courseTopics.has(topic.id) ? "Aus deinen Unterlagen" : "Ergänzung: passende Grundlage"} · ${escapeHTML(topic.subtitle)}</p></span>
         <span class="grammar-chevron">⌄</span>
       </summary>
       <div class="grammar-card-body">
@@ -304,7 +423,7 @@ function renderReviewCard() {
   const word = reviewQueue[reviewIndex];
   if (!word) return finishReview();
   document.querySelector("#review-progress").textContent = `WORT ${reviewIndex + 1} VON ${reviewQueue.length}`;
-  document.querySelector("#review-topic").textContent = word.topic;
+  document.querySelector("#review-topic").textContent = `${word.topic} · Stufe ${word.level}`;
   document.querySelector("#review-direction").textContent = reviewReverse ? "Wie heißt das auf Deutsch?" : "Wie heißt das auf Spanisch?";
   document.querySelector("#review-prompt").textContent = reviewReverse ? word.spanish : word.german;
   document.querySelector("#answer-input").value = "";
@@ -338,20 +457,29 @@ function revealAnswer() {
 
 function rateCard(rating) {
   const word = reviewQueue[reviewIndex];
+  const previousWord = { ...word };
+  const previousReviewedToday = state.reviewedToday;
+  const previousReviewDate = state.reviewDate;
   const now = Date.now();
-  const intervals = { again: 0, hard: word.interval ? Math.max(1, Math.round(word.interval * 1.2)) : 1, good: word.interval ? Math.max(1, Math.round(word.interval * 2.2)) : 1, easy: word.interval ? Math.max(2, Math.round(word.interval * 3)) : 3 };
   if (rating === "again") {
     word.lapses = (word.lapses || 0) + 1;
+    word.level = 0;
     word.dueAt = now + 10 * 60 * 1000;
     word.interval = 0;
   } else {
     word.reps = (word.reps || 0) + 1;
-    word.interval = intervals[rating];
+    if (rating === "good" || rating === "easy") word.level = Math.min(word.level + (rating === "easy" ? 2 : 1), 6);
+    word.interval = LEVEL_INTERVALS[word.level] || 1;
     word.dueAt = now + word.interval * DAY;
   }
   state.reviewedToday += 1;
   state.reviewDate = new Date().toISOString().slice(0, 10);
-  saveState();
+  if (!saveState()) {
+    Object.assign(word, previousWord);
+    state.reviewedToday = previousReviewedToday;
+    state.reviewDate = previousReviewDate;
+    return;
+  }
   reviewIndex += 1;
   renderStats();
   renderReviewCard();
@@ -414,13 +542,13 @@ function findContextualSuggestions(importedWords) {
     .toLocaleLowerCase("de")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
-  const existing = new Set(state.words.map((word) => word.spanish.toLocaleLowerCase("es")));
-  importedWords.forEach((word) => existing.add(word.spanish.toLocaleLowerCase("es")));
+  const existing = new Set(state.words.map((word) => vocabularyKey(word.spanish)));
+  importedWords.forEach((word) => existing.add(vocabularyKey(word.spanish)));
   const suggestions = [];
   for (const group of contextualVocabulary) {
     if (!group.pattern.test(searchText)) continue;
     for (const candidate of group.words) {
-      const key = candidate.spanish.toLocaleLowerCase("es");
+      const key = vocabularyKey(candidate.spanish);
       if (existing.has(key)) continue;
       existing.add(key);
       suggestions.push(makeWord(candidate, "suggested"));
@@ -431,20 +559,31 @@ function findContextualSuggestions(importedWords) {
 }
 
 const grammarMatchers = [
-  ["pasados", /\b(indefinido|imperfecto|preterito|vergange(nheit|nheitsformen))\b/i],
+  ["articulos", /\b(articulos definidos|articulos indefinidos|articulos|artikel|genus|geschlecht)\b/i],
+  ["kontraktionen", /\b(contracciones|kontraktionen|kontraktion)\b/i],
+  ["fragen", /\b(formas de preguntas|palabras interrogativas|frageworter|frageworte|preguntas|fragewort)\b/i],
+  ["regelmaessige-verben", /\b(verbos regulares|regelmassige verben|regelmassigen verben)\b/i],
+  ["anrede", /\b(pronombres de tratamiento|anredeformen|anrede|usted y ustedes|ustedes y usted|voseo|ustedeo|tuteo)\b/i],
+  ["relativzeiten", /\b(consecutio temporum|zeitfolge|concordancia de tiempos)\b/i],
   ["subjuntivo-tiempo", /\b(cuando|en cuanto|hasta que)\b.*\b(subjuntivo|futuro|zukunft)\b|\b(subjuntivo)\b.*\b(cuando|en cuanto|hasta que)\b/i],
   ["subjuntivo", /\b(subjuntivo|conjuntivo)\b/i],
+  ["perfecto", /\b(perfecto compuesto|preterito perfecto|perfekt)\b/i],
+  ["pasados", /\b(indefinido|imperfecto|preterito|vergange(nheit|nheitsformen)|zeitformen|zeiten|tiempos verbales)\b/i],
+  ["presente", /\b(presente|prasens|gegenwart)\b/i],
   ["konditional", /\b(condicional|konditional|konditionalsatz|bedingungssatz|oraciones condicionales)\b/i],
   ["relative", /\b(relativsatz|relativsatze|relativos|relativpronomen)\b/i],
   ["pronomen", /\b(objektpronomen|pronombres de objeto|pronombres objeto)\b/i],
   ["konnektoren", /\b(konnektoren|konnektor|conectores|verknupfung|satzverbindungen)\b/i],
   ["passiv", /\b(passiv|pasiva|voz pasiva|se impersonal)\b/i],
-  ["relativzeiten", /\b(consecutio temporum|zeitfolge|concordancia de tiempos)\b/i],
   ["periphrasen", /\b(perifrasis|periphrasen|verbperiphrase)\b/i]
 ];
 
 function normalizedText(text) {
   return text.toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function vocabularyKey(text) {
+  return normalizedText(text.trim()).replace(/^(el|la|los|las)\s+/, "").replace(/\s+/g, " ");
 }
 
 function parseNotes(text) {
@@ -530,12 +669,27 @@ function renderImportReports() {
 async function importWords(file) {
   try {
     const parsed = parseImport(file.name, await file.text());
-    const normalized = parsed.words.map((word) => makeWord(word, "canvas"));
-    const existing = new Set(state.words.map((word) => word.spanish.toLocaleLowerCase("es")));
+    if (!document.querySelector("#review-panel").classList.contains("hidden")) closeReview();
+    const normalized = parsed.words.map((word) => {
+      const newWord = makeWord(word, "canvas");
+      if (newWord.topic === "Mein Kurs") {
+        const group = contextualVocabulary.find(({ pattern }) => pattern.test(normalizedText([newWord.spanish, newWord.german].join(" "))));
+        if (group) newWord.topic = group.words[0].topic;
+      }
+      return newWord;
+    });
+    const existing = new Map(state.words.map((word) => [vocabularyKey(word.spanish), word]));
+    const upgrades = new Map();
     const unique = normalized.filter((word) => {
-      const key = word.spanish.toLocaleLowerCase("es");
-      if (existing.has(key)) return false;
-      existing.add(key);
+      const key = vocabularyKey(word.spanish);
+      const prior = existing.get(key);
+      if (prior) {
+        if (prior.source !== "canvas" && !upgrades.has(key)) {
+          upgrades.set(key, { ...prior, spanish: word.spanish, german: word.german, topic: word.topic, example: word.example || prior.example, exampleDe: word.exampleDe || prior.exampleDe, source: "canvas" });
+        }
+        return false;
+      }
+      existing.set(key, word);
       return true;
     });
     const knownNotes = new Set(state.grammarNotes.map((note) => `${note.topicId}\n${note.text}`));
@@ -549,7 +703,7 @@ async function importWords(file) {
     const previousState = state;
     state = {
       ...state,
-      words: [...suggestions, ...unique, ...state.words],
+      words: [...suggestions, ...unique, ...state.words.map((word) => upgrades.get(vocabularyKey(word.spanish)) || word)],
       grammarNotes: [...state.grammarNotes, ...newNotes],
       importReports: [{ fileName: file.name, words: unique.length, notes: newNotes.length, suggestions: suggestions.length, unassigned: parsed.unassigned }, ...state.importReports]
     };
@@ -573,6 +727,13 @@ document.querySelectorAll(".filter-tab[data-filter]").forEach((button) => button
   document.querySelectorAll(".filter-tab[data-filter]").forEach((tab) => tab.classList.toggle("active", tab === button));
   renderVocabulary();
 }));
+document.querySelector("#level-grid").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-level]");
+  if (!button) return;
+  activeFilter = activeFilter === `level:${button.dataset.level}` ? "all" : `level:${button.dataset.level}`;
+  document.querySelectorAll(".filter-tab[data-filter]").forEach((tab) => tab.classList.toggle("active", tab.dataset.filter === activeFilter));
+  renderVocabulary();
+});
 document.querySelectorAll(".filter-tab[data-grammar-filter]").forEach((button) => button.addEventListener("click", () => {
   grammarFilter = button.dataset.grammarFilter;
   document.querySelectorAll(".filter-tab[data-grammar-filter]").forEach((tab) => tab.classList.toggle("active", tab === button));
@@ -591,11 +752,8 @@ document.querySelector("#answer-input").addEventListener("keydown", (event) => {
 });
 document.querySelectorAll("[data-rating]").forEach((button) => button.addEventListener("click", () => rateCard(button.dataset.rating)));
 document.querySelector("#close-review").addEventListener("click", closeReview);
-document.querySelector("#review-mode").addEventListener("click", () => {
-  reviewReverse = !reviewReverse;
-  document.querySelector("#review-mode").innerHTML = `${reviewReverse ? "Spanisch → Deutsch" : "Deutsch → Spanisch"} <span>↻</span>`;
-  renderReviewCard();
-});
+document.querySelector("#review-mode").addEventListener("click", toggleReviewDirection);
+document.querySelector("#review-mode-toolbar").addEventListener("click", toggleReviewDirection);
 document.querySelector("#import-file").addEventListener("change", async (event) => {
   const files = Array.from(event.target.files);
   event.target.value = "";
@@ -606,3 +764,4 @@ renderStats();
 renderVocabulary();
 renderGrammar();
 renderImportReports();
+if (needsVocabularyReset) saveState();

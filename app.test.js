@@ -1,0 +1,138 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const vm = require("node:vm");
+const { test } = require("node:test");
+
+function app(initialState) {
+  const elements = new Map();
+  const storage = new Map();
+  if (initialState) storage.set("claro-spanish-v1", JSON.stringify(initialState));
+  const document = {
+    querySelector(selector) {
+      if (!elements.has(selector)) {
+        const classes = new Set(selector === "#review-panel" ? ["hidden"] : []);
+        elements.set(selector, {
+          value: "", textContent: "", innerHTML: "", setAttribute() {},
+          classList: {
+            add: (...names) => names.forEach((name) => classes.add(name)),
+            remove: (...names) => names.forEach((name) => classes.delete(name)),
+            contains: (name) => classes.has(name),
+            toggle: (name, force) => force ? classes.add(name) : classes.delete(name)
+          }
+        });
+      }
+      return elements.get(selector);
+    }
+  };
+  const localStorage = { getItem: (key) => storage.get(key) || null, setItem: (key, value) => storage.set(key, value) };
+  let now = 1_800_000_000_000;
+  class Clock extends Date {
+    constructor(...args) { super(...(args.length ? args : [now])); }
+    static now() { return now; }
+  }
+  const context = vm.createContext({ document, localStorage, console, setTimeout: () => 1, clearTimeout() {}, Intl, Date: Clock });
+  const source = readFileSync(`${__dirname}/app.js`, "utf8");
+  vm.runInContext(source.slice(0, source.indexOf('document.querySelectorAll("[data-page]").forEach')), context);
+  return {
+    context,
+    document,
+    execute: (code) => vm.runInContext(code, context),
+    setTime: (value) => { now = value; }
+  };
+}
+
+test("starts empty and resets old words once while preserving grammar", () => {
+  const fresh = app();
+  assert.equal(fresh.execute("state.words.length"), 0);
+  fresh.execute("renderGrammar()");
+  assert.equal(fresh.document.querySelector("#grammar-grid").innerHTML, "");
+
+  const legacy = app({ grammarNotes: [{ topicId: "subjuntivo", text: "Nota", fileName: "kurs.md" }], words: [
+    { spanish: "nuevo", source: "curated", reps: 0, interval: 0 },
+    { spanish: "practicado", source: "curated", reps: 3, interval: 8, dueAt: 123 },
+    { spanish: "curso", source: "canvas", reps: 1, interval: 3, dueAt: 456 }
+  ] });
+  assert.equal(legacy.execute("state.words.length"), 0);
+  assert.equal(legacy.execute("state.grammarNotes.length"), 1);
+  const reloaded = app({ learningVersion: 3, words: [{ spanish: "curso", source: "canvas", reps: 1, interval: 3, dueAt: 456, level: 2 }] });
+  assert.equal(reloaded.execute("state.words.length"), 1);
+  assert.equal(reloaded.execute("state.words[0].level"), 2);
+  assert.equal(reloaded.execute("state.words[0].dueAt"), 456);
+});
+
+test("switches direction before and during review and remembers the selection", async () => {
+  const a = app();
+  await a.context.importWords({ name: "kurs.csv", text: async () => "spanish,german\nhola,hallo" });
+  a.execute("toggleReviewDirection(); startReview()");
+  assert.equal(a.document.querySelector("#review-prompt").textContent, "hola");
+  assert.equal(a.document.querySelector("#review-direction").textContent, "Wie heißt das auf Deutsch?");
+  assert.equal(a.execute("JSON.parse(localStorage.getItem(STORAGE_KEY)).reviewReverse"), true);
+  a.execute("toggleReviewDirection()");
+  assert.equal(a.document.querySelector("#review-prompt").textContent, "hallo");
+  assert.equal(a.document.querySelector("#review-direction").textContent, "Wie heißt das auf Spanisch?");
+});
+
+test("imports tomato, adds vegetables and deduplicates a later course word", async () => {
+  const a = app();
+  await a.context.importWords({ name: "kurs.md", text: async () => "tomate - Tomate" });
+  assert.equal(a.execute("state.words.find(w => w.spanish === 'tomate').topic"), "Gemüse");
+  assert.equal(a.execute("state.words.filter(w => w.source === 'suggested').length"), 6);
+  assert.equal(a.execute("state.words.some(w => w.spanish === 'la zanahoria')"), true);
+  await a.context.importWords({ name: "weiter.md", text: async () => "zanahoria - Möhre" });
+  assert.equal(a.execute("state.words.filter(w => vocabularyKey(w.spanish) === 'zanahoria').length"), 1);
+  assert.equal(a.execute("state.words.find(w => vocabularyKey(w.spanish) === 'zanahoria').source"), "canvas");
+  assert.equal(a.execute("state.words.find(w => vocabularyKey(w.spanish) === 'zanahoria').german"), "Möhre");
+});
+
+test("reviews follow 1, 3, 7, 14 days; failure resets and is due after ten minutes", async () => {
+  const a = app();
+  await a.context.importWords({ name: "kurs.csv", text: async () => "spanish,german\nhola,hallo" });
+  const base = 1_800_000_000_000;
+  let now = base;
+  for (const [level, days] of [[1, 1], [2, 3], [3, 7], [4, 14]]) {
+    a.execute("reviewQueue = [state.words.find(w => w.spanish === 'hola')]; reviewIndex = 0; rateCard('good')");
+    assert.equal(a.execute("state.words[0].level"), level);
+    assert.equal(a.execute("state.words[0].dueAt"), now + days * 86_400_000);
+    now += days * 86_400_000;
+    a.setTime(now);
+  }
+  a.execute("renderStats()");
+  assert.equal(a.document.querySelector("#stat-known").textContent, 1);
+  a.execute("reviewQueue = [state.words[0]]; reviewIndex = 0; rateCard('again')");
+  assert.equal(a.execute("state.words[0].level"), 0);
+  assert.equal(a.execute("state.words[0].dueAt"), now + 600_000);
+  a.setTime(now + 600_000);
+  a.execute("reviewQueue = [state.words[0]]; reviewIndex = 0; rateCard('easy')");
+  assert.equal(a.execute("state.words[0].level"), 2);
+  assert.equal(a.execute("state.words[0].interval"), 3);
+});
+
+test("shows imported grammar and related foundations but not unrelated topics", async () => {
+  const a = app();
+  await a.context.importWords({ name: "zeiten.md", text: async () => "# Indefinido\nAyer fui al mercado.\n# Andere Notizen\nungeklärt" });
+  const html = a.document.querySelector("#grammar-grid").innerHTML;
+  assert.match(html, /Indefinido/);
+  assert.match(html, /Presente/);
+  assert.match(html, /Pretérito perfecto/);
+  assert.match(html, /ustedes/);
+  assert.match(html, /3\. Person Plural/);
+  assert.match(html, /Ergänzung: passende Grundlage/);
+  assert.doesNotMatch(html, /Relativsätze/);
+  assert.match(a.document.querySelector("#import-results").innerHTML, /ungeklärt/);
+  await a.context.importWords({ name: "zeiten.md", text: async () => "# Indefinido\nAyer fui al mercado." });
+  assert.equal(a.execute("state.importReports[0].notes"), 0);
+});
+
+test("imports vocabulary and basic grammar into the appropriate blocks", async () => {
+  const a = app();
+  await a.context.importWords({ name: "vokabeln.csv", text: async () => "spanish,german\nlevantarse,aufstehen\nel destino de vacaciones,das Urlaubsziel" });
+  await a.context.importWords({ name: "grammatik.md", text: async () => "# Artículos definidos e indefinidos\nEl libro; la casa.\n# Contracciones\nVoy al parque.\n# Formas de preguntas\n¿A qué hora?\n# Verbos regulares\nUstedes hablan." });
+  assert.equal(a.execute("state.words.some(w => w.spanish === 'levantarse')"), true);
+  assert.equal(a.execute("state.words.some(w => w.spanish === 'el destino de vacaciones')"), true);
+  for (const id of ["articulos", "kontraktionen", "fragen", "regelmaessige-verben"]) {
+    assert.equal(a.execute(`state.grammarNotes.some(n => n.topicId === '${id}')`), true, id);
+  }
+  assert.equal(a.execute("state.importReports[0].unassigned.length"), 0);
+});

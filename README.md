@@ -1,4 +1,4 @@
-# Claro — Spanisch lernen, das bleibt
+# Claro — Vom Verstehen zum Sprechen
 
 Eine persönliche, statische Lernhomepage für Wortschatz und Grammatik auf dem Weg von B1 in Richtung B2/C1. Läuft lokal im Browser, ohne Installation oder Backend.
 
@@ -31,20 +31,26 @@ plantear,aufwerfen,Diskussion,Quisiera plantear una cuestión.,Ich möchte eine 
 
 Mindestens die Spalten `spanish` und `german` (oder `spanisch` und `deutsch`) sind erforderlich. JSON-Dateien enthalten ein Array von Objekten mit `spanish`/`german` oder den entsprechenden Kürzeln `es`/`de`, alternativ ein Obsidian-Canvas-Objekt mit `nodes`. Doppelte spanische Einträge und identische Grammatiknotizen werden beim Import übersprungen.
 
-Der Import durchsucht Vokabeln, Übersetzungen, Beispielsätze und Themenangaben nach passenden Bereichen (u. a. Gesellschaft/Bildung, Umwelt, Arbeit, Digitales und Gesundheit). Für erkannte Bereiche ergänzt die Sammlung bis zu sechs kuratierte B2/C1-Begriffe mit Beispielen, sofern sie noch nicht vorhanden sind. Diese nachvollziehbare Themenzuordnung ist eine kleine lokale Heuristik, keine KI-gestützte Bedeutungsanalyse; ohne erkennbaren Themenbezug werden keine automatischen Vorschläge hinzugefügt.
+Neue Installationen beginnen ohne Wörter und Grammatikthemen. Der Import durchsucht Vokabeln, Übersetzungen, Beispielsätze und Themenangaben nach passenden Bereichen (Gemüse, Obst, Reisen, Gesellschaft/Bildung, Umwelt, Arbeit, Digitales und Gesundheit). Für erkannte Bereiche ergänzt die Sammlung bis zu sechs kuratierte Begriffe mit Beispielen, sofern sie noch nicht vorhanden sind. Beispiel: `tomate - Tomate` ergänzt Gemüsebegriffe. Die Zuordnung ist eine lokale Stichwortheuristik, keine KI-gestützte Bedeutungsanalyse: unbekannte Themen werden nicht automatisch erweitert. Bereits vorgeschlagene Wörter werden beim späteren Kursimport als Kurswörter übernommen, ihr Lernfortschritt bleibt erhalten.
+
+Erkannte Grammatiknotizen erscheinen im passenden Themenblock; dazu werden kuratierte Grundlagen, etwa Präsens und Perfekt beim Thema Vergangenheit, als Ergänzungen angezeigt. Diese Vorschläge sind keine Feststellung, dass du das Thema tatsächlich ausgelassen hast. Nicht erkannte Notizen bleiben im Importbericht sichtbar. Hochgeladene Daten bleiben im Browser und werden nicht geräteübergreifend synchronisiert.
+
+Die Grammatikerklärungen orientieren sich an kolumbianischem Spanisch: Für mehrere Angesprochene wird `ustedes` mit der dritten Person Plural verwendet, nicht `vosotros`. Im Singular sind `tú`, `usted` und regional auch `vos` gebräuchlich; ihre Verwendung variiert nach Region und Beziehung. Vgl. [Voseo, tuteo and ustedeo in Colombian Spanish](https://journals.uni-lj.si/arshumanitas/article/view/7649).
 
 ## Wiederholsystem
 
-- Die Abfrage startet standardmäßig mit Deutsch → Spanisch, damit du die Zielsprache aktiv produzierst; die Richtung lässt sich wechseln.
+- Die Abfrage startet standardmäßig mit Deutsch → Spanisch, damit du die Zielsprache aktiv produzierst. Über den Richtungs-Schalter kannst du vor oder während der Übung Spanisch → Deutsch wählen; die Auswahl wird lokal gespeichert.
 - Erst selbst erinnern oder das Wort laut sagen, dann die Lösung und den Beispielsatz aufdecken.
-- **Noch nicht** plant eine erneute Begegnung nach zehn Minuten; bei erfolgreichem Abruf werden wachsende Tagesabstände genutzt (Start: 1 Tag bei „Schwer“/„Gut“, 3 Tage bei „Leicht“; danach ca. 1,2×/2,2×/3×).
-- Die Selbsteinschätzung steuert den Abstand. Ein wiederholter Abruf und anschließendes Feedback sind wichtiger als bloßes Wiederlesen.
+- Die Lernstufen zeigen für jede Stufe ihre Wortzahl und wie viele davon aktuell fällig sind. Stufe 0 sind neue oder erneut zu lernende Wörter. Erfolgreiches Abrufen mit **Gut** führt zur nächsten Stufe: 1, 3, 7, 14, 30 und 90 Tage. **Leicht** überspringt eine Stufe; Stufe 6 wird alle 90 Tage wiederholt.
+- **Schwer** bleibt in der aktuellen Stufe (bei Stufe 0: 1 Tag); **Noch nicht** setzt auf Stufe 0 und plant eine erneute Begegnung nach zehn Minuten. Die Fälligkeit wird beim Öffnen der App bzw. nach Aktionen überprüft.
+- Als **gefestigt** zählen Wörter ab Stufe 4 (mindestens 14 Tage Abstand). Das ist eine praktische Kennzahl, keine Messung oder Garantie des Langzeitgedächtnisses.
+- Beim erstmaligen Upgrade auf diese Version wird der bisherige Wortschatz auf Wunsch zurückgesetzt, einschließlich alter Kurswörter und ihrer Lernstände. Grammatiknotizen bleiben erhalten. Anschließend neu importierte Wörter und deren Lernstände bleiben beim erneuten Öffnen erhalten. Das Zurücksetzen geschieht einmalig pro Browser.
 
-Die Intervalle sind eine pragmatische Startkonfiguration, keine für jede Person optimale oder medizinisch/psychologisch validierte Dosierung. Die Forschung stützt verteiltes Üben und Abruf mit Feedback; der beste Abstand hängt unter anderem von gewünschter Behaltensdauer und Lernmaterial ab.
+Die Intervalle sind eine pragmatische Startkonfiguration, keine für jede Person optimale oder wissenschaftlich validierte Dosierung. Die Forschung stützt verteiltes Üben und Abruf mit Feedback; der beste Abstand hängt unter anderem von gewünschter Behaltensdauer und Lernmaterial ab. Die konkrete Stufenfolge, die Schwelle für „gefestigt“ und die Ratings sind Gestaltungsentscheidungen, keine aus den Studien abgeleiteten individuellen Vorhersagen. Die Evidenz für immer wachsende Abstände gegenüber anderen verteilten Plänen ist gemischt.
 
 ## Wissenschaftlicher Hintergrund
 
 - Karatas, N. B., Özemir, O., Lovelett, J. T., Demir, B., Erkol, K., Veríssimo, J., Erçetin, G., & Ullman, M. T. (2025). “Improving second language vocabulary learning and retention by leveraging memory enhancement techniques: A multidomain pedagogical approach.” *Language Teaching Research, 29*(1), 112–149. [DOI](https://doi.org/10.1177/13621688211053525) · [ERIC record](https://eric.ed.gov/?id=EJ1455908). Die Studie vergleicht über 17 Tage verteiltes Abrufen mit Feedback und wachsenden Abständen mit einem eher geballten Wiederholungsplan.
-- “Optimizing distributed practice online.” *Studies in Second Language Acquisition*, Cambridge University Press. [Studienseite](https://www.cambridge.org/core/journals/studies-in-second-language-acquisition/article/optimizing-distributed-practice-online/C833408A4C3BAD939CA39EA734423BB7). Der untersuchte L2-Wortschatz profitierte von verteilter Übung gegenüber geballtem Üben; Abstände sollten zur gewünschten Behaltensdauer passen.
+- Rogers, J., Nakata, T., & Chiu, M. M. (2025). “Optimizing distributed practice online: A conceptual replication of Cepeda et al. (2009).” *Studies in Second Language Acquisition, 47*, 417–439. [DOI](https://doi.org/10.1017/S0272263124000706). Der untersuchte L2-Wortschatz profitierte von verteilter Übung gegenüber geballtem Üben; der Vergleich bezieht sich auf ein bestimmtes Lernmaterial und einen Test nach zehn Tagen.
 
 Die Wortauswahl ergänzt importierte Kurswörter mit thematischem B2/C1-Wortschatz. Grammatik ist getrennt nach Themenbereichen organisiert, durchsuchbar und mit Kontrasten, Beispielen und typischen Fallstricken versehen. Die Inhalte sind Lernstützen und ersetzen keine kontextbezogene Erklärung durch deine Lehrkraft.
