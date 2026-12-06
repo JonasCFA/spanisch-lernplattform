@@ -7,6 +7,13 @@ const LEVEL_INTERVALS = [0, 1, 3, 7, 14, 30, 90];
 
 const grammarTopics = [
   {
+    id: "gustos", number: "01", title: "Vorlieben & Gefühle: gustar, encantar und dar", category: "complex",
+    subtitle: "Ausdrücken, was dir gefällt oder wie etwas auf dich wirkt.",
+    rule: "Bei <b>gustar, encantar, interesar</b> und ähnlichen Verben zeigt me, te, le, nos oder les, wem etwas gefällt. Das Verb richtet sich nach dem, was gefällt: <b>gusta</b> vor Singular oder Infinitiv, <b>gustan</b> vor Plural. Auch bei <b>dar miedo / vergüenza / alegría</b> richtet sich dar nach dem Subjekt.",
+    examples: [["Me <u>gusta</u> cocinar.", "Ich koche gern."], ["Me <u>gustan</u> los días de sol.", "Ich mag sonnige Tage."], ["A ustedes les <u>da</u> miedo volar.", "Ihr habt Angst zu fliegen."], ["A ella le <u>dan</u> miedo las arañas.", "Sie hat Angst vor Spinnen."]],
+    tip: "Bei usted und ustedes benutzt du le beziehungsweise les: ¿A usted le gusta? ¿A ustedes les gustan?"
+  },
+  {
     id: "articulos", number: "01", title: "Artikel & grammatisches Geschlecht", category: "complex",
     subtitle: "El / la und un / una – mit Plural und wichtigen Ausnahmen.",
     rule: "Bestimmt: <b>el / la</b>, im Plural <b>los / las</b>. Unbestimmt: <b>un / una</b>, im Plural <b>unos / unas</b>. Wörter auf -o sind häufig männlich, auf -a oder -ción häufig weiblich; Ausnahmen sind zahlreich. Ein feminines Nomen mit betontem anlautendem a erhält im Singular unmittelbar davor meist <b>el</b>, bleibt aber feminin.",
@@ -571,6 +578,7 @@ function findContextualSuggestions(importedWords) {
 }
 
 const grammarMatchers = [
+  ["gustos", /\b(gustar|encantar|interesar|gustos y sentimientos|vorlieben und gefuhle|me gusta|dar miedo)\b/i],
   ["articulos", /\b(articulos definidos|articulos indefinidos|articulos|artikel|genus|geschlecht)\b/i],
   ["kontraktionen", /\b(contracciones|kontraktionen|kontraktion)\b/i],
   ["fragen", /\b(formas de preguntas|palabras interrogativas|frageworter|frageworte|preguntas|fragewort)\b/i],

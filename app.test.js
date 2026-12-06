@@ -179,3 +179,13 @@ test("imports grammar as blocks, keeps section context, and avoids duplicates fr
   assert.equal(a.execute("state.grammarNotes.length"), count);
   assert.equal(a.execute("state.importReports[0].notes"), 0);
 });
+
+test("places preferences and feelings in their own grammar block", async () => {
+  const a = app();
+  await a.context.importWords({ name: "lektionen.txt", text: async () => "# Gustar y sentimientos\nMe gustan los días soleados.\nMe da miedo volar.\n# Presente\nEmpezar: empiezo, empieza, empiezan." });
+  assert.equal(a.execute("state.grammarNotes.find(n => n.topicId === 'gustos').text"), "Gustar y sentimientos\nMe gustan los días soleados.\nMe da miedo volar.");
+  assert.equal(a.execute("state.grammarNotes.some(n => n.topicId === 'presente')"), true);
+  const html = a.document.querySelector("#grammar-grid").innerHTML;
+  assert.match(html, /Vorlieben &amp; Gefühle/);
+  assert.match(html, /A ustedes les/);
+});
