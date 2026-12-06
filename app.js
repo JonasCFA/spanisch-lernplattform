@@ -398,10 +398,22 @@ function renderGrammar() {
         <div class="grammar-rule">${topic.rule}</div>
         <div class="grammar-examples">${topic.examples.map(([example, translation]) => `<div class="grammar-example"><strong>${example}</strong><span>${escapeHTML(translation)}</span></div>`).join("")}</div>
         <div class="grammar-tip">${escapeHTML(topic.tip)}</div>
-        ${state.grammarNotes.filter((note) => note.topicId === topic.id).map((note) => `<div class="imported-note"><b>Aus ${escapeHTML(note.fileName)}</b><p>${escapeHTML(note.text)}</p></div>`).join("")}
+        ${renderGrammarNotes(topic.id)}
       </div>
     </details>`).join("");
   document.querySelector("#grammar-empty").classList.toggle("hidden", topics.length > 0);
+}
+
+function renderGrammarNotes(topicId) {
+  const notes = state.grammarNotes.filter((note) => note.topicId === topicId);
+  if (!notes.length) return "";
+  const lines = notes.flatMap((note) => note.text.split(/\r?\n/)).map((line) => line.trim()).filter(Boolean);
+  const sources = [...new Set(notes.map((note) => note.fileName).filter(Boolean))];
+  return `<section class="imported-note">
+    <h4>Deine Unterrichtsnotizen</h4>
+    ${lines.map((line) => `<p>${escapeHTML(line)}</p>`).join("")}
+    ${sources.length ? `<details class="note-sources"><summary>Quellen</summary><p>${sources.map(escapeHTML).join(", ")}</p></details>` : ""}
+  </section>`;
 }
 
 function startReview() {
@@ -592,17 +604,26 @@ function parseNotes(text) {
   const unassigned = [];
   let topic = "Mein Kurs";
   let grammarId = null;
+  let grammarLines = [];
+  function flushGrammar() {
+    if (grammarId && grammarLines.length) notes.push({ topicId: grammarId, text: grammarLines.join("\n") });
+    grammarLines = [];
+  }
   for (const rawLine of text.split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line) continue;
     const clean = line.replace(/^#{1,6}\s*/, "").replace(/^[-*]\s+/, "").trim();
     const match = grammarMatchers.find(([, pattern]) => pattern.test(normalizedText(clean)));
-    if (match) {
+    const heading = /^#{1,6}\s/.test(line);
+    const plainHeading = match && normalizedText(clean).replace(/[:.]\s*$/, "") === normalizedText(clean).match(match[1])?.[0];
+    if (match && (heading || !grammarId || plainHeading)) {
+      flushGrammar();
       grammarId = match[0];
-      notes.push({ topicId: grammarId, text: clean });
+      grammarLines.push(clean);
       continue;
     }
-    if (/^#{1,6}\s/.test(line)) {
+    if (heading) {
+      flushGrammar();
       topic = clean;
       grammarId = null;
       unassigned.push(clean);
@@ -612,11 +633,12 @@ function parseNotes(text) {
     if (pair && !grammarId) {
       words.push({ spanish: pair[1], german: pair[2], topic });
     } else if (grammarId) {
-      notes.push({ topicId: grammarId, text: clean });
+      grammarLines.push(clean);
     } else {
       unassigned.push(clean);
     }
   }
+  flushGrammar();
   return { words, notes, unassigned };
 }
 
@@ -692,13 +714,16 @@ async function importWords(file) {
       existing.set(key, word);
       return true;
     });
-    const knownNotes = new Set(state.grammarNotes.map((note) => `${note.topicId}\n${note.text}`));
-    const newNotes = parsed.notes.filter((note) => {
-      const key = `${note.topicId}\n${note.text}`;
-      if (knownNotes.has(key)) return false;
-      knownNotes.add(key);
-      return true;
-    }).map((note) => ({ ...note, fileName: file.name }));
+    const knownNotes = new Set(state.grammarNotes.flatMap((note) => note.text.split(/\r?\n/).map((line) => `${note.topicId}\n${line.trim()}`)));
+    const newNotes = parsed.notes.flatMap((note) => {
+      const lines = note.text.split(/\r?\n/).filter((line) => {
+        const key = `${note.topicId}\n${line.trim()}`;
+        if (!line.trim() || knownNotes.has(key)) return false;
+        knownNotes.add(key);
+        return true;
+      });
+      return lines.length ? [{ ...note, text: lines.join("\n"), fileName: file.name }] : [];
+    });
     const suggestions = findContextualSuggestions(normalized);
     const previousState = state;
     state = {

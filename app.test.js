@@ -136,3 +136,46 @@ test("imports vocabulary and basic grammar into the appropriate blocks", async (
   }
   assert.equal(a.execute("state.importReports[0].unassigned.length"), 0);
 });
+
+test("groups existing line-by-line notes without repeating the source or changing stored data", () => {
+  const a = app({
+    learningVersion: 3, words: [{ spanish: "hola", german: "hallo", level: 2 }],
+    grammarNotes: [
+      { topicId: "articulos", text: "Artículos definidos", fileName: "vokabel homepage.txt" },
+      { topicId: "articulos", text: "El / los → masculino", fileName: "vokabel homepage.txt" },
+      { topicId: "articulos", text: "La / las → femenino", fileName: "vokabel homepage.txt" },
+      { topicId: "fragen", text: "¿Dónde?", fileName: "andere.txt" }
+    ]
+  });
+  a.execute("renderGrammar()");
+  const html = a.document.querySelector("#grammar-grid").innerHTML;
+  const articleCard = html.split('<details class="grammar-card">').find((card) => card.includes("Artikel &amp; grammatisches Geschlecht"));
+  assert.ok(articleCard);
+  assert.equal((articleCard.match(/class="imported-note"/g) || []).length, 1);
+  assert.equal((articleCard.match(/vokabel homepage\.txt/g) || []).length, 1);
+  assert.match(articleCard, /El \/ los → masculino/);
+  assert.match(articleCard, /La \/ las → femenino/);
+  assert.doesNotMatch(articleCard, /¿Dónde\?/);
+  assert.equal(a.execute("state.grammarNotes.length"), 4);
+  assert.equal(a.execute("state.words[0].level"), 2);
+});
+
+test("imports grammar as blocks, keeps section context, and avoids duplicates from legacy notes", async () => {
+  const a = app({
+    learningVersion: 3, words: [],
+    grammarNotes: [
+      { topicId: "articulos", text: "Artículos definidos", fileName: "alt.txt" },
+      { topicId: "articulos", text: "El / los → masculino", fileName: "alt.txt" }
+    ]
+  });
+  const content = "# Artículos definidos\nEl / los → masculino\nLa / las → femenino\nDer Artikel steht vor dem Nomen.\n# Contracciones\na + el = al\nDer Artikel bleibt hier im Kontraktionsblock.\n# Vokabeln\npedir = bestellen";
+  await a.context.importWords({ name: "neu.txt", text: async () => content });
+  assert.equal(a.execute("state.words.some(w => w.spanish === 'pedir')"), true);
+  assert.equal(a.execute("state.grammarNotes.filter(n => n.topicId === 'articulos').length"), 3);
+  assert.equal(a.execute("state.grammarNotes.at(-2).text"), "La / las → femenino\nDer Artikel steht vor dem Nomen.");
+  assert.match(a.execute("state.grammarNotes.at(-1).text"), /Der Artikel bleibt hier im Kontraktionsblock/);
+  const count = a.execute("state.grammarNotes.length");
+  await a.context.importWords({ name: "neu.txt", text: async () => content });
+  assert.equal(a.execute("state.grammarNotes.length"), count);
+  assert.equal(a.execute("state.importReports[0].notes"), 0);
+});
