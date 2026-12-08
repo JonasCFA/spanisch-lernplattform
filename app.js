@@ -258,14 +258,6 @@ const grammarTopics = [
     tip: "¿Por qué? fragt nach einem Grund; porque ohne Akzent bedeutet meistens „weil“."
   },
   {
-    id: "regelmaessige-verben", number: "04", title: "Regelmäßige Verben auf -ar, -er und -ir", category: "tenses",
-    group: "presente", forms: [{ ...conjugationSets.presente, tables: [conjugationSets.presente.tables[0]] }],
-    subtitle: "Drei Konjugationsgruppen im Präsens.",
-    rule: "Bei regelmäßigen Verben ersetzt du die Infinitivendung durch die passende Personalendung. Beispiele in der 1. Person Singular: habl<b>o</b>, com<b>o</b>, viv<b>o</b>. In Kolumbien verwendet man für mehrere Angesprochene <b>ustedes</b> mit der 3. Person Plural.",
-    examples: [["Yo habl<u>o</u>; tú habl<u>as</u>; usted habl<u>a</u>; ustedes habl<u>an</u>.", "Ich spreche; du sprichst; Sie sprechen; ihr / Sie sprechen."], ["Ustedes com<u>en</u> y viv<u>en</u> aquí.", "Ihr esst und lebt hier."]],
-    tip: "Reflexive Verben wie levantarse benötigen zusätzlich das passende Pronomen: me levanto, ustedes se levantan."
-  },
-  {
     id: "anrede", number: "01", title: "Anrede in Kolumbien: tú, usted & ustedes", category: "complex",
     subtitle: "Ustedes statt vosotros: Anrede im Plural mit der 3. Person Plural.",
     rule: "In Kolumbien verwendet man für mehrere Angesprochene <b>ustedes</b> mit der 3. Person Plural: ustedes hablan, tienen, son. <b>Usted</b> steht mit der 3. Person Singular: usted habla. Im Singular kommen je nach Region, Situation und Beziehung auch <b>tú</b> und <b>vos</b> vor; usted kann ebenfalls unter Vertrauten verwendet werden.",
@@ -274,8 +266,8 @@ const grammarTopics = [
   },
   {
     id: "presente", number: "01", title: "Presente: die Gegenwart", category: "tenses",
-    group: "presente", forms: [{ ...conjugationSets.presente, tables: [conjugationSets.presente.tables[1]] }],
-    subtitle: "Grundlage für Gegenwart, Gewohnheiten und Verbformen.",
+    group: "presente", forms: [conjugationSets.presente],
+    subtitle: "Regelmäßige -ar/-er/-ir-Endungen und wichtige unregelmäßige Verben im Überblick.",
     rule: "Das <b>Presente de Indicativo</b> beschreibt Gegenwärtiges und Gewohnheiten. Regelmäßige Verben erhalten je nach Endung -ar, -er oder -ir unterschiedliche Personalendungen. Für mehrere Angesprochene nutzt du in Kolumbien <b>ustedes</b> mit der dritten Person Plural.",
     examples: [["<u>Hablo</u> español todos los días.", "Ich spreche jeden Tag Spanisch."], ["<u>Vivimos</u> en Bogotá.", "Wir leben in Bogotá."], ["¿Ustedes <u>hablan</u> español?", "Sprecht ihr Spanisch?"]],
     tip: "Achte auch auf häufige unregelmäßige Formen wie soy, voy und tengo."

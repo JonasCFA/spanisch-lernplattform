@@ -275,6 +275,30 @@ test("shows forms as theme cards with regular tables, irregular forms, and usage
   assert.match(html, /class="grammar-table"/);
 });
 
+test("groups regular and irregular present-tense forms in one overview", () => {
+  const a = app();
+  a.execute("renderGrammar()");
+  const html = a.document.querySelector("#grammar-grid").innerHTML;
+  const titleIndex = html.indexOf("<h3>Presente: die Gegenwart</h3>");
+  const cardStart = html.lastIndexOf('<details class="grammar-card"', titleIndex);
+  const tags = /<\/?details\b[^>]*>/g;
+  tags.lastIndex = cardStart;
+  let depth = 0;
+  let card = "";
+  let tag;
+  while ((tag = tags.exec(html))) {
+    depth += tag[0].startsWith("</") ? -1 : 1;
+    if (depth === 0) {
+      card = html.slice(cardStart, tags.lastIndex);
+      break;
+    }
+  }
+  assert.ok(card.includes("Regelmäßige Konjugation"));
+  assert.ok(card.includes("Wichtige unregelmäßige Verben"));
+  assert.ok(card.includes("hablo") && card.includes("vivo") && card.includes("tengo"));
+  assert.doesNotMatch(html, /Regelmäßige Verben auf -ar, -er und -ir/);
+});
+
 test("imports future and pluscuamperfecto lesson headings into their themes", async () => {
   const a = app();
   await a.context.importWords({ name: "zukunft.md", text: async () => "# Futuro simple\nMañana hablaré con mi profesora." });
