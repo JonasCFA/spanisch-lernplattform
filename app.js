@@ -18,6 +18,7 @@ const grammarThemes = [
 
 const conjugationSets = {
   presente: {
+    id: "presente",
     title: "Presente de indicativo",
     usage: "Für Gegenwärtiges, Gewohnheiten und allgemeine Aussagen.",
     formation: "Bei regelmäßigen Verben ersetzt du -ar, -er oder -ir durch die Endung der Person.",
@@ -49,6 +50,7 @@ const conjugationSets = {
     translation: "Jeden Tag spreche ich Spanisch und gehe ins Fitnessstudio."
   },
   indefinido: {
+    id: "indefinido",
     title: "Pretérito indefinido",
     usage: "Für ein als abgeschlossen erzähltes Ereignis oder eine abgeschlossene Folge. Die Handlung wird als Ganzes betrachtet – nicht bloß wegen eines Zeitworts.",
     formation: "Regelmäßige Endungen: Verbstamm + Endung. Bei -er und -ir sind die Endungen gleich.",
@@ -84,6 +86,7 @@ const conjugationSets = {
     translation: "Gestern kam ich an, öffnete meine Notizen und lernte eine Stunde."
   },
   imperfecto: {
+    id: "imperfecto",
     title: "Pretérito imperfecto",
     usage: "Für frühere Gewohnheiten, Beschreibungen, Alter, Uhrzeit und Zustände. Es malt den Hintergrund, ohne Anfang oder Ende in den Vordergrund zu stellen.",
     formation: "Regelmäßige Endungen: -ar → -aba; -er/-ir → -ía. Nur ser, ir und ver sind unregelmäßig.",
@@ -112,6 +115,7 @@ const conjugationSets = {
     translation: "Als ich ein Kind war, spielte ich jeden Tag Fußball."
   },
   continuo: {
+    id: "continuo",
     title: "Pasado continuo · estar + gerundio",
     usage: "Hebt hervor, was gerade im Verlauf war – häufig als Hintergrund für ein plötzliches, abgeschlossenes Ereignis.",
     formation: "Imperfecto von estar + Gerundium: -ar → -ando; -er/-ir → -iendo. Manche Stämme verändern sich.",
@@ -134,6 +138,7 @@ const conjugationSets = {
     translation: "Ich lernte gerade, als du mich anriefst."
   },
   perfecto: {
+    id: "perfecto",
     title: "Pretérito perfecto compuesto",
     usage: "Für Erfahrungen mit Bezug zu jetzt oder einen noch offenen Zeitraum. Die Verwendung ist regional verschieden, auch innerhalb Kolumbiens.",
     formation: "Präsens von haber + Partizip: -ar → -ado; -er/-ir → -ido. Das Partizip bleibt dabei unverändert.",
@@ -154,6 +159,7 @@ const conjugationSets = {
     translation: "Bist du schon einmal nach Kolumbien gereist?"
   },
   pluscuamperfecto: {
+    id: "pluscuamperfecto",
     title: "Pretérito pluscuamperfecto",
     usage: "Für etwas, das schon vor einem anderen vergangenen Ereignis passiert war. Es markiert die frühere der beiden Handlungen.",
     formation: "Imperfecto von haber + Partizip: había, habías, había, habíamos, habían + -ado/-ido oder unregelmäßiges Partizip.",
@@ -170,6 +176,7 @@ const conjugationSets = {
     translation: "Als ich ankam, hatte die Besprechung schon begonnen."
   },
   futuroPerifrastico: {
+    id: "futuro-perifrastico",
     title: "Zukunft: ir a + Infinitiv",
     usage: "Für Pläne und Absichten – oft besonders passend, wenn die Zukunft schon beabsichtigt oder vorbereitet ist.",
     formation: "Präsens von ir + a + Infinitiv. Das Hauptverb bleibt unverändert.",
@@ -186,6 +193,7 @@ const conjugationSets = {
     translation: "Morgen werde ich Spanisch lernen."
   },
   futuroSimple: {
+    id: "futuro-simple",
     title: "Futuro simple",
     usage: "Für Vorhersagen, Vermutungen und eher neutrale oder formellere Zukunftsaussagen. Im Gespräch ist ir a + Infinitiv ebenfalls sehr üblich.",
     formation: "Die Endungen kommen an den ganzen Infinitiv: -é, -ás, -á, -emos, -án. Sie sind für -ar, -er und -ir gleich.",
@@ -649,14 +657,83 @@ function renderTenseForm(form, open = false) {
       <p><b>Wann und warum?</b> ${escapeHTML(form.usage)}</p>
       <p><b>Bildung:</b> ${escapeHTML(form.formation)}</p>
       ${form.tables.map(renderConjugationTable).join("")}
+      ${renderTenseCourseNotes(form.courseNotes)}
       <div class="grammar-example"><strong>${escapeHTML(form.example)}</strong><span>${escapeHTML(form.translation)}</span></div>
     </div>
   </details>`;
 }
 
+function tenseNoteSection(line) {
+  const text = normalizedText(line).replace(/^[#*\s]+|[:.]+$/g, "").trim();
+  if (/vergleich der vergange|pasados mas comunes|past tenses/.test(text)) return "overview";
+  if (/pluscuamperfecto/.test(text)) return "pluscuamperfecto";
+  if (/pasado continuo|pasado progresivo|continuo progresivo|gerundio|gerundium|estar.*imperfecto|imperfecto.*estar/.test(text)) return "continuo";
+  if (/pasado perfecto|perfecto compuesto|preterito perfecto|haber im prasens|bildung mit haber|unregelmassige partizipien|übungen mit losungen/.test(text)) return "perfecto";
+  if (/pasado imperfecto|imperfecto|gewohnheit|beschreibung|zustand/.test(text)) return "imperfecto";
+  if (/pasado simple|indefinido|preterito simple/.test(text)) return "indefinido";
+  if (/^vergangenheit$/.test(text)) return "indefinido";
+  if (/^gegenwart und gewohnheit$/.test(text)) return "presente";
+  if (/^zukunft$/.test(text)) return "futuro-perifrastico";
+  if (/futuro simple/.test(text)) return "futuro-simple";
+  if (/futuro perifrastico|ir a \+ infinitivo/.test(text)) return "futuro-perifrastico";
+  return null;
+}
+
+function tenseMarkerSection(line, currentSection) {
+  const text = normalizedText(line);
+  if (/hoy aprendimos|ayer |anoche |anteayer|la semana pasada|el ano pasado|hace (?:dos|cinco|[0-9]+) anos?/.test(text)) return "indefinido";
+  if (/desde .* (?:he|has|ha|hemos|han) /.test(text)) return "perfecto";
+  if (/todos los dias|cada semana|habitual|costumbre/.test(text)) return "presente";
+  if (/voy a |vas a |va a |vamos a |van a |plan(?:es)?|proximo viernes|semana que viene/.test(text)) return "futuro-perifrastico";
+  return currentSection;
+}
+
+function getTenseCourseNotes() {
+  const integratedTopicIds = new Set(["marcadores-tiempo", "pasados", "perfecto", "pasado-pluscuamperfecto", "presente", "regelmaessige-verben", "futuro-simple", "futuro-perifrastico"]);
+  const defaultSection = {
+    perfecto: "perfecto",
+    "pasado-pluscuamperfecto": "pluscuamperfecto",
+    presente: "presente",
+    "regelmaessige-verben": "presente",
+    "futuro-simple": "futuro-simple",
+    "futuro-perifrastico": "futuro-perifrastico"
+  };
+  const sections = new Map();
+  const overview = [];
+  const seen = new Set();
+  for (const note of state.grammarNotes.filter(({ topicId }) => integratedTopicIds.has(topicId))) {
+    let currentSection = defaultSection[note.topicId] || null;
+    for (const rawLine of note.text.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      const headingSection = tenseNoteSection(line);
+      if (headingSection) {
+        currentSection = headingSection;
+        if (line.length < 90 && !/[.!?]/.test(line)) continue;
+      }
+      const section = note.topicId === "marcadores-tiempo"
+        ? tenseMarkerSection(line, headingSection || currentSection)
+        : headingSection || currentSection || "overview";
+      const key = `${section}\n${normalizedText(line)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (section === "overview") overview.push(line);
+      else sections.set(section, [...(sections.get(section) || []), line]);
+    }
+  }
+  return { sections, overview };
+}
+
+function renderTenseCourseNotes(lines = []) {
+  return lines.length
+    ? `<div class="tense-course-notes"><h5>Aus deinen Unterrichtsstunden</h5>${renderGrammarText(lines)}</div>`
+    : "";
+}
+
 function renderGrammar() {
   const query = document.querySelector("#grammar-search").value.trim().toLocaleLowerCase("de");
   const courseTopics = new Set(state.grammarNotes.map((note) => note.topicId));
+  const tenseNotes = getTenseCourseNotes();
   const topics = grammarTopics.filter((topic) => {
     const matchesFilter = grammarFilter === "all" || topic.category === grammarFilter;
     const notes = state.grammarNotes.filter((note) => note.topicId === topic.id);
@@ -678,12 +755,16 @@ function renderGrammar() {
         </summary>
         <div class="grammar-card-body">
           ${topic.rule ? `<div class="grammar-rule">${topic.rule}</div>` : ""}
-          ${(topic.forms || []).map((form) => renderTenseForm(form, Boolean(query) && tenseFormSearchText(form).toLocaleLowerCase("de").includes(query))).join("")}
+          ${(topic.forms || []).map((form) => renderTenseForm(
+            { ...form, courseNotes: tenseNotes.sections.get(form.id) || [] },
+            Boolean(query) && tenseFormSearchText(form).toLocaleLowerCase("de").includes(query)
+          )).join("")}
           <div class="grammar-examples">${topic.examples.map(([example, translation]) => `<div class="grammar-example"><strong>${example}</strong><span>${escapeHTML(translation)}</span></div>`).join("")}</div>
           <div class="grammar-tip">${escapeHTML(topic.tip)}</div>
           ${topic.guidance ? `<div class="grammar-guidance"><b>Regionale Einordnung</b><p>${escapeHTML(topic.guidance)}</p></div>` : ""}
           ${topic.roadmap ? `<div class="grammar-roadmap"><b>Reihenfolge zum Nachholen</b><p>${escapeHTML(topic.roadmap)}</p></div>` : ""}
-          ${renderGrammarNotes(topic.id)}
+          ${topic.id === "pasados" ? renderTenseCourseNotes(tenseNotes.overview) : ""}
+          ${["marcadores-tiempo", "pasados", "perfecto", "pasado-pluscuamperfecto", "presente", "regelmaessige-verben", "futuro-simple", "futuro-perifrastico"].includes(topic.id) ? "" : renderGrammarNotes(topic.id)}
         </div>
       </details>`).join("");
     return `<section class="grammar-theme">
@@ -912,6 +993,7 @@ const grammarMatchers = [
   ["anrede", /\b(pronombres de tratamiento|anredeformen|anrede|usted y ustedes|ustedes y usted|voseo|ustedeo|tuteo)\b/i],
   ["relativzeiten", /\b(consecutio temporum|zeitfolge|concordancia de tiempos)\b/i],
   ["subjuntivo-tiempo", /\b(cuando|en cuanto|hasta que)\b.*\b(subjuntivo|futuro|zukunft)\b|\b(subjuntivo)\b.*\b(cuando|en cuanto|hasta que)\b/i],
+  ["futuro-perifrastico", /\b(futuro perifrastico|ir a \+ infinitivo)\b/i],
   ["futuro-simple", /\b(futuro simple|futuro|zukunft|ir a \+ infinitivo)\b/i],
   ["subjuntivo", /\b(subjuntivo|conjuntivo)\b/i],
   ["pasado-pluscuamperfecto", /\b(pluscuamperfecto|preterito pluscuamperfecto)\b/i],

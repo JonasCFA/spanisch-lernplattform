@@ -230,6 +230,36 @@ test("imports lesson 4 aspect notes and vocabulary into the past-tense block", a
   assert.equal(a.execute("state.importReports[0].unassigned.length"), 0);
 });
 
+test("integrates lesson notes into the matching tense forms instead of a separate notes block", async () => {
+  const a = app();
+  for (const [fileName, path] of [["clase3.txt", "clase3-import.txt"], ["clase4.txt", "clase4-import.txt"]]) {
+    const text = readFileSync(`${__dirname}/../${path}`, "utf8");
+    await a.context.importWords({ name: fileName, text: async () => text });
+  }
+  const html = a.document.querySelector("#grammar-grid").innerHTML;
+  const formContaining = (text) => {
+    const titleIndex = html.indexOf(`<summary><span>${text}`);
+    const start = html.lastIndexOf('<details class="tense-form"', titleIndex);
+    if (start < 0) return "";
+    const tags = /<\/?details\b[^>]*>/g;
+    tags.lastIndex = start;
+    let depth = 0;
+    let tag;
+    while ((tag = tags.exec(html))) {
+      depth += tag[0].startsWith("</") ? -1 : 1;
+      if (depth === 0) return html.slice(start, tags.lastIndex);
+    }
+    return "";
+  };
+  assert.ok(formContaining("Pretérito indefinido")?.includes("Hoy aprendimos español"));
+  assert.ok(formContaining("Pretérito imperfecto")?.includes("Cuando era niño"));
+  assert.ok(formContaining("Pasado continuo")?.includes("estábamos viendo una película"));
+  assert.ok(formContaining("Pretérito perfecto compuesto")?.includes("ver → visto"));
+  assert.doesNotMatch(html, /Deine Unterrichtsnotizen ansehen/);
+  assert.doesNotMatch(html, /class="imported-note"/);
+  assert.match(html, /Aus deinen Unterrichtsstunden/);
+});
+
 test("shows forms as theme cards with regular tables, irregular forms, and usage guidance", () => {
   const a = app();
   a.execute("renderGrammar()");
