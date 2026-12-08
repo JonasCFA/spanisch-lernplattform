@@ -261,8 +261,9 @@ test("search opens the matching form and its theme", () => {
   a.document.querySelector("#grammar-search").value = "tendré";
   a.execute("renderGrammar()");
   const html = a.document.querySelector("#grammar-grid").innerHTML;
-  assert.match(html, /<details class="grammar-theme-panel open">/);
+  assert.match(html, /<details class="grammar-theme-panel" open>/);
   assert.match(html, /Futuro simple/);
-  assert.match(html, /<details class="grammar-card open">/);
+  assert.match(html, /<details class="grammar-card" open>/);
+  assert.match(html, /<details class="tense-form" open>/);
   assert.doesNotMatch(html, /Pretérito indefinido/);
 });

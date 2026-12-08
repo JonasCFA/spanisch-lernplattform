@@ -638,8 +638,12 @@ function renderConjugationTable(table) {
   return `<div class="grammar-table-block"><h5>${escapeHTML(table.title)}</h5><div class="grammar-table-scroll"><table class="grammar-table"><thead><tr>${table.headers.map((header) => `<th scope="col">${escapeHTML(header)}</th>`).join("")}</tr></thead><tbody>${table.rows.map((row) => `<tr>${row.map((cell, index) => `${index === 0 ? "<th scope=\"row\">" : "<td>"}${escapeHTML(cell)}${index === 0 ? "</th>" : "</td>"}`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
 }
 
-function renderTenseForm(form) {
-  return `<details class="tense-form">
+function tenseFormSearchText(form) {
+  return `${form.title} ${form.usage} ${form.formation} ${form.example} ${form.translation} ${form.tables.flatMap((table) => [table.title, ...table.headers, ...table.rows.flat()]).join(" ")}`;
+}
+
+function renderTenseForm(form, open = false) {
+  return `<details class="tense-form"${open ? " open" : ""}>
     <summary><span>${escapeHTML(form.title)}</span><small>${escapeHTML(form.usage)}</small><span class="grammar-chevron">⌄</span></summary>
     <div class="tense-form-body">
       <p><b>Wann und warum?</b> ${escapeHTML(form.usage)}</p>
@@ -656,7 +660,7 @@ function renderGrammar() {
   const topics = grammarTopics.filter((topic) => {
     const matchesFilter = grammarFilter === "all" || topic.category === grammarFilter;
     const notes = state.grammarNotes.filter((note) => note.topicId === topic.id);
-    const forms = (topic.forms || []).map((form) => `${form.title} ${form.usage} ${form.formation} ${form.example} ${form.translation} ${form.tables.flatMap((table) => [table.title, ...table.headers, ...table.rows.flat()]).join(" ")}`).join(" ");
+    const forms = (topic.forms || []).map(tenseFormSearchText).join(" ");
     const content = `${topic.title} ${topic.subtitle} ${topic.rule} ${topic.examples.flat().join(" ")} ${topic.tip} ${topic.guidance || ""} ${topic.roadmap || ""} ${forms} ${notes.map((note) => note.text).join(" ")}`.toLocaleLowerCase("de");
     return matchesFilter && content.includes(query);
   });
@@ -666,7 +670,7 @@ function renderGrammar() {
       .sort((a, b) => a.number.localeCompare(b.number, "en", { numeric: true }));
     if (!groupTopics.length) return "";
     const cards = groupTopics.map((topic) => `
-      <details class="grammar-card${revealResults ? " open" : ""}">
+      <details class="grammar-card"${revealResults ? " open" : ""}>
         <summary class="grammar-card-head">
           <span class="grammar-number">${topic.number}</span>
           <span class="grammar-card-title"><h3>${escapeHTML(topic.title)}</h3><p>${courseTopics.has(topic.id) ? "Unterrichtsthema" : "Übersicht"} · ${escapeHTML(topic.subtitle)}</p></span>
@@ -674,7 +678,7 @@ function renderGrammar() {
         </summary>
         <div class="grammar-card-body">
           ${topic.rule ? `<div class="grammar-rule">${topic.rule}</div>` : ""}
-          ${(topic.forms || []).map(renderTenseForm).join("")}
+          ${(topic.forms || []).map((form) => renderTenseForm(form, Boolean(query) && tenseFormSearchText(form).toLocaleLowerCase("de").includes(query))).join("")}
           <div class="grammar-examples">${topic.examples.map(([example, translation]) => `<div class="grammar-example"><strong>${example}</strong><span>${escapeHTML(translation)}</span></div>`).join("")}</div>
           <div class="grammar-tip">${escapeHTML(topic.tip)}</div>
           ${topic.guidance ? `<div class="grammar-guidance"><b>Regionale Einordnung</b><p>${escapeHTML(topic.guidance)}</p></div>` : ""}
@@ -683,7 +687,7 @@ function renderGrammar() {
         </div>
       </details>`).join("");
     return `<section class="grammar-theme">
-      <details class="grammar-theme-panel${revealResults ? " open" : ""}">
+      <details class="grammar-theme-panel"${revealResults ? " open" : ""}>
         <summary class="grammar-theme-head">
           <span class="grammar-theme-mark">${String(grammarThemes.indexOf(theme) + 1).padStart(2, "0")}</span>
           <span class="grammar-theme-title"><h2>${escapeHTML(theme.title)}</h2><p>${escapeHTML(theme.subtitle)}</p></span>
