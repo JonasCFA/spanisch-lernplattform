@@ -5,9 +5,224 @@ const DAY = 24 * 60 * 60 * 1000;
 
 const LEVEL_INTERVALS = [0, 1, 3, 7, 14, 30, 90];
 
+const grammarThemes = [
+  { id: "presente", title: "Gegenwart", subtitle: "Was jetzt gilt oder regelmäßig passiert.", category: "tenses" },
+  { id: "pasados", title: "Vergangenheit", subtitle: "Ereignis, Hintergrund, Verlauf oder Gegenwartsbezug?", category: "tenses" },
+  { id: "futuro", title: "Zukunft", subtitle: "Pläne, Absichten und Vorhersagen ausdrücken.", category: "tenses" },
+  { id: "zeitmarker", title: "Zeitmarker", subtitle: "Zeitangaben geben Hinweise, schreiben aber keine Verbform vor.", category: "tenses" },
+  { id: "weitere-zeitformen", title: "Weitere Zeitbezüge", subtitle: "Zeitformen im Satz verbinden und Nuancen ausdrücken.", category: "tenses" },
+  { id: "gustos", title: "Vorlieben & Gefühle", subtitle: "Vorlieben, Interessen und Reaktionen ausdrücken.", category: "complex" },
+  { id: "connectors", title: "Satzbau & Verknüpfungen", subtitle: "Fragen, verbinden und Aussagen strukturieren.", category: "connectors" },
+  { id: "complex", title: "Komplexe Strukturen", subtitle: "Anrede, Pronomen und anspruchsvolle Satzmuster.", category: "complex" }
+];
+
+const conjugationSets = {
+  presente: {
+    title: "Presente de indicativo",
+    usage: "Für Gegenwärtiges, Gewohnheiten und allgemeine Aussagen.",
+    formation: "Bei regelmäßigen Verben ersetzt du -ar, -er oder -ir durch die Endung der Person.",
+    tables: [{
+      title: "Regelmäßige Konjugation",
+      headers: ["Person", "-ar · hablar", "-er · comer", "-ir · vivir"],
+      rows: [
+        ["yo", "hablo", "como", "vivo"],
+        ["tú", "hablas", "comes", "vives"],
+        ["él / ella / usted", "habla", "come", "vive"],
+        ["nosotros/as", "hablamos", "comemos", "vivimos"],
+        ["ellos / ustedes", "hablan", "comen", "viven"]
+      ]
+    }, {
+      title: "Wichtige unregelmäßige Verben",
+      headers: ["Verb", "yo", "tú", "él / ella / usted", "nosotros/as", "ellos / ustedes"],
+      rows: [
+        ["ser", "soy", "eres", "es", "somos", "son"],
+        ["estar", "estoy", "estás", "está", "estamos", "están"],
+        ["ir", "voy", "vas", "va", "vamos", "van"],
+        ["tener", "tengo", "tienes", "tiene", "tenemos", "tienen"],
+        ["hacer", "hago", "haces", "hace", "hacemos", "hacen"],
+        ["poder", "puedo", "puedes", "puede", "podemos", "pueden"],
+        ["querer", "quiero", "quieres", "quiere", "queremos", "quieren"],
+        ["decir", "digo", "dices", "dice", "decimos", "dicen"]
+      ]
+    }],
+    example: "Todos los días hablo español y voy al gimnasio.",
+    translation: "Jeden Tag spreche ich Spanisch und gehe ins Fitnessstudio."
+  },
+  indefinido: {
+    title: "Pretérito indefinido",
+    usage: "Für ein als abgeschlossen erzähltes Ereignis oder eine abgeschlossene Folge. Die Handlung wird als Ganzes betrachtet – nicht bloß wegen eines Zeitworts.",
+    formation: "Regelmäßige Endungen: Verbstamm + Endung. Bei -er und -ir sind die Endungen gleich.",
+    tables: [{
+      title: "Regelmäßige Konjugation",
+      headers: ["Person", "-ar · hablar", "-er · comer", "-ir · vivir"],
+      rows: [
+        ["yo", "hablé", "comí", "viví"],
+        ["tú", "hablaste", "comiste", "viviste"],
+        ["él / ella / usted", "habló", "comió", "vivió"],
+        ["nosotros/as", "hablamos", "comimos", "vivimos"],
+        ["ellos / ustedes", "hablaron", "comieron", "vivieron"]
+      ]
+    }, {
+      title: "Häufige unregelmäßige Formen",
+      headers: ["Verb", "yo", "él / ella / usted", "ellos / ustedes"],
+      rows: [
+        ["ser / ir", "fui", "fue", "fueron"],
+        ["estar", "estuve", "estuvo", "estuvieron"],
+        ["tener", "tuve", "tuvo", "tuvieron"],
+        ["hacer", "hice", "hizo", "hicieron"],
+        ["decir", "dije", "dijo", "dijeron"],
+        ["venir", "vine", "vino", "vinieron"],
+        ["poner", "puse", "puso", "pusieron"],
+        ["poder", "pude", "pudo", "pudieron"],
+        ["querer", "quise", "quiso", "quisieron"],
+        ["saber", "supe", "supo", "supieron"],
+        ["traer", "traje", "trajo", "trajeron"],
+        ["ver", "vi", "vio", "vieron"]
+      ]
+    }],
+    example: "Ayer llegué, abrí mis apuntes y estudié una hora.",
+    translation: "Gestern kam ich an, öffnete meine Notizen und lernte eine Stunde."
+  },
+  imperfecto: {
+    title: "Pretérito imperfecto",
+    usage: "Für frühere Gewohnheiten, Beschreibungen, Alter, Uhrzeit und Zustände. Es malt den Hintergrund, ohne Anfang oder Ende in den Vordergrund zu stellen.",
+    formation: "Regelmäßige Endungen: -ar → -aba; -er/-ir → -ía. Nur ser, ir und ver sind unregelmäßig.",
+    tables: [{
+      title: "Regelmäßige Konjugation",
+      headers: ["Person", "-ar · hablar", "-er · comer", "-ir · vivir"],
+      rows: [
+        ["yo", "hablaba", "comía", "vivía"],
+        ["tú", "hablabas", "comías", "vivías"],
+        ["él / ella / usted", "hablaba", "comía", "vivía"],
+        ["nosotros/as", "hablábamos", "comíamos", "vivíamos"],
+        ["ellos / ustedes", "hablaban", "comían", "vivían"]
+      ]
+    }, {
+      title: "Die drei unregelmäßigen Verben",
+      headers: ["Person", "ser", "ir", "ver"],
+      rows: [
+        ["yo", "era", "iba", "veía"],
+        ["tú", "eras", "ibas", "veías"],
+        ["él / ella / usted", "era", "iba", "veía"],
+        ["nosotros/as", "éramos", "íbamos", "veíamos"],
+        ["ellos / ustedes", "eran", "iban", "veían"]
+      ]
+    }],
+    example: "Cuando era niño, jugaba al fútbol todos los días.",
+    translation: "Als ich ein Kind war, spielte ich jeden Tag Fußball."
+  },
+  continuo: {
+    title: "Pasado continuo · estar + gerundio",
+    usage: "Hebt hervor, was gerade im Verlauf war – häufig als Hintergrund für ein plötzliches, abgeschlossenes Ereignis.",
+    formation: "Imperfecto von estar + Gerundium: -ar → -ando; -er/-ir → -iendo. Manche Stämme verändern sich.",
+    tables: [{
+      title: "estar im Imperfecto",
+      headers: ["Person", "Form"],
+      rows: [["yo", "estaba"], ["tú", "estabas"], ["él / ella / usted", "estaba"], ["nosotros/as", "estábamos"], ["ellos / ustedes", "estaban"]]
+    }, {
+      title: "Gerundium bilden",
+      headers: ["Infinitiv", "Gerundium", "Muster"],
+      rows: [
+        ["hablar", "hablando", "-ar → -ando"],
+        ["comer / vivir", "comiendo / viviendo", "-er/-ir → -iendo"],
+        ["leer", "leyendo", "i → y nach Vokal"],
+        ["venir / dormir", "viniendo / durmiendo", "Stammvokalwechsel"],
+        ["ir", "yendo", "unregelmäßig"]
+      ]
+    }],
+    example: "Estaba estudiando cuando me llamaste.",
+    translation: "Ich lernte gerade, als du mich anriefst."
+  },
+  perfecto: {
+    title: "Pretérito perfecto compuesto",
+    usage: "Für Erfahrungen mit Bezug zu jetzt oder einen noch offenen Zeitraum. Die Verwendung ist regional verschieden, auch innerhalb Kolumbiens.",
+    formation: "Präsens von haber + Partizip: -ar → -ado; -er/-ir → -ido. Das Partizip bleibt dabei unverändert.",
+    tables: [{
+      title: "haber im Präsens",
+      headers: ["Person", "Form"],
+      rows: [["yo", "he"], ["tú", "has"], ["él / ella / usted", "ha"], ["nosotros/as", "hemos"], ["ellos / ustedes", "han"]]
+    }, {
+      title: "Häufige Partizipien",
+      headers: ["Infinitiv", "Partizip"],
+      rows: [
+        ["hacer", "hecho"], ["decir", "dicho"], ["ver", "visto"], ["abrir", "abierto"],
+        ["volver", "vuelto"], ["escribir", "escrito"], ["poner", "puesto"], ["romper", "roto"],
+        ["resolver", "resuelto"], ["morir", "muerto"]
+      ]
+    }],
+    example: "¿Has viajado alguna vez a Colombia?",
+    translation: "Bist du schon einmal nach Kolumbien gereist?"
+  },
+  pluscuamperfecto: {
+    title: "Pretérito pluscuamperfecto",
+    usage: "Für etwas, das schon vor einem anderen vergangenen Ereignis passiert war. Es markiert die frühere der beiden Handlungen.",
+    formation: "Imperfecto von haber + Partizip: había, habías, había, habíamos, habían + -ado/-ido oder unregelmäßiges Partizip.",
+    tables: [{
+      title: "haber im Imperfecto",
+      headers: ["Person", "Form", "Beispiel mit llegar"],
+      rows: [
+        ["yo", "había", "había llegado"], ["tú", "habías", "habías llegado"],
+        ["él / ella / usted", "había", "había llegado"], ["nosotros/as", "habíamos", "habíamos llegado"],
+        ["ellos / ustedes", "habían", "habían llegado"]
+      ]
+    }],
+    example: "Cuando llegué, la reunión ya había empezado.",
+    translation: "Als ich ankam, hatte die Besprechung schon begonnen."
+  },
+  futuroPerifrastico: {
+    title: "Zukunft: ir a + Infinitiv",
+    usage: "Für Pläne und Absichten – oft besonders passend, wenn die Zukunft schon beabsichtigt oder vorbereitet ist.",
+    formation: "Präsens von ir + a + Infinitiv. Das Hauptverb bleibt unverändert.",
+    tables: [{
+      title: "ir im Präsens",
+      headers: ["Person", "Form", "Beispiel mit estudiar"],
+      rows: [
+        ["yo", "voy", "voy a estudiar"], ["tú", "vas", "vas a estudiar"],
+        ["él / ella / usted", "va", "va a estudiar"], ["nosotros/as", "vamos", "vamos a estudiar"],
+        ["ellos / ustedes", "van", "van a estudiar"]
+      ]
+    }],
+    example: "Mañana voy a estudiar español.",
+    translation: "Morgen werde ich Spanisch lernen."
+  },
+  futuroSimple: {
+    title: "Futuro simple",
+    usage: "Für Vorhersagen, Vermutungen und eher neutrale oder formellere Zukunftsaussagen. Im Gespräch ist ir a + Infinitiv ebenfalls sehr üblich.",
+    formation: "Die Endungen kommen an den ganzen Infinitiv: -é, -ás, -á, -emos, -án. Sie sind für -ar, -er und -ir gleich.",
+    tables: [{
+      title: "Regelmäßige Konjugation",
+      headers: ["Person", "-ar · hablar", "-er · comer", "-ir · vivir"],
+      rows: [
+        ["yo", "hablaré", "comeré", "viviré"], ["tú", "hablarás", "comerás", "vivirás"],
+        ["él / ella / usted", "hablará", "comerá", "vivirá"], ["nosotros/as", "hablaremos", "comeremos", "viviremos"],
+        ["ellos / ustedes", "hablarán", "comerán", "vivirán"]
+      ]
+    }, {
+      title: "Wichtige unregelmäßige Stämme",
+      headers: ["Infinitiv", "Stamm", "Beispiel (yo)"],
+      rows: [
+        ["tener", "tendr-", "tendré"], ["salir", "saldr-", "saldré"], ["poner", "pondr-", "pondré"],
+        ["poder", "podr-", "podré"], ["querer", "querr-", "querré"], ["saber", "sabr-", "sabré"],
+        ["haber", "habr-", "habrá"], ["hacer", "har-", "haré"], ["decir", "dir-", "diré"], ["venir", "vendr-", "vendré"]
+      ]
+    }],
+    example: "Creo que mañana lloverá.",
+    translation: "Ich glaube, dass es morgen regnen wird."
+  }
+};
+
 const grammarTopics = [
   {
+    id: "marcadores-tiempo", number: "01", title: "Zeitmarker & zeitliche Einordnung", category: "tenses",
+    group: "zeitmarker",
+    subtitle: "Zeitwörter helfen bei der Einordnung; allein bestimmen sie nicht immer die Verbform.",
+    rule: "Vergangene, gegenwärtige oder zukünftige Zeitangaben geben Kontext. <b>Ayer</b> und <b>anoche</b> stehen oft mit einem abgeschlossenen Ereignis im Indefinido. <b>Desde</b> markiert einen Zeitraum bis zu einem Bezugspunkt und kann je nach Kontext mit Präsens, Perfekt oder einer anderen Form stehen. Entscheidend sind Bedeutung und Perspektive.",
+    examples: [["Ayer <u>tomé</u> un café.", "Gestern trank ich einen Kaffee."], ["Desde 2009 no <u>he hablado</u> español.", "Seit 2009 habe ich kein Spanisch gesprochen (mögliche Form; Verwendung regional unterschiedlich)."], ["La semana que viene <u>voy a tener</u> una cita.", "Nächste Woche habe ich einen Termin."]],
+    tip: "Zeitmarker sind Hinweise, keine starren Signalwörter: Erst Zeitbezug und Aussageabsicht klären."
+  },
+  {
     id: "gustos", number: "01", title: "Vorlieben & Gefühle: gustar, encantar und dar", category: "complex",
+    group: "gustos",
     subtitle: "Ausdrücken, was dir gefällt oder wie etwas auf dich wirkt.",
     rule: "Bei <b>gustar, encantar, interesar</b> und ähnlichen Verben zeigt me, te, le, nos oder les, wem etwas gefällt. Das Verb richtet sich nach dem, was gefällt: <b>gusta</b> vor Singular oder Infinitiv, <b>gustan</b> vor Plural. Auch bei <b>dar miedo / vergüenza / alegría</b> richtet sich dar nach dem Subjekt.",
     examples: [["Me <u>gusta</u> cocinar.", "Ich koche gern."], ["Me <u>gustan</u> los días de sol.", "Ich mag sonnige Tage."], ["A ustedes les <u>da</u> miedo volar.", "Ihr habt Angst zu fliegen."], ["A ella le <u>dan</u> miedo las arañas.", "Sie hat Angst vor Spinnen."]],
@@ -36,6 +251,7 @@ const grammarTopics = [
   },
   {
     id: "regelmaessige-verben", number: "04", title: "Regelmäßige Verben auf -ar, -er und -ir", category: "tenses",
+    group: "presente", forms: [{ ...conjugationSets.presente, tables: [conjugationSets.presente.tables[0]] }],
     subtitle: "Drei Konjugationsgruppen im Präsens.",
     rule: "Bei regelmäßigen Verben ersetzt du die Infinitivendung durch die passende Personalendung. Beispiele in der 1. Person Singular: habl<b>o</b>, com<b>o</b>, viv<b>o</b>. In Kolumbien verwendet man für mehrere Angesprochene <b>ustedes</b> mit der 3. Person Plural.",
     examples: [["Yo habl<u>o</u>; tú habl<u>as</u>; usted habl<u>a</u>; ustedes habl<u>an</u>.", "Ich spreche; du sprichst; Sie sprechen; ihr / Sie sprechen."], ["Ustedes com<u>en</u> y viv<u>en</u> aquí.", "Ihr esst und lebt hier."]],
@@ -50,6 +266,7 @@ const grammarTopics = [
   },
   {
     id: "presente", number: "01", title: "Presente: die Gegenwart", category: "tenses",
+    group: "presente", forms: [{ ...conjugationSets.presente, tables: [conjugationSets.presente.tables[1]] }],
     subtitle: "Grundlage für Gegenwart, Gewohnheiten und Verbformen.",
     rule: "Das <b>Presente de Indicativo</b> beschreibt Gegenwärtiges und Gewohnheiten. Regelmäßige Verben erhalten je nach Endung -ar, -er oder -ir unterschiedliche Personalendungen. Für mehrere Angesprochene nutzt du in Kolumbien <b>ustedes</b> mit der dritten Person Plural.",
     examples: [["<u>Hablo</u> español todos los días.", "Ich spreche jeden Tag Spanisch."], ["<u>Vivimos</u> en Bogotá.", "Wir leben in Bogotá."], ["¿Ustedes <u>hablan</u> español?", "Sprecht ihr Spanisch?"]],
@@ -57,6 +274,7 @@ const grammarTopics = [
   },
   {
     id: "perfecto", number: "02", title: "Pretérito perfecto compuesto", category: "tenses",
+    group: "pasados", forms: [conjugationSets.perfecto],
     subtitle: "Vergangenes mit Bezug zur Gegenwart.",
     rule: "Das <b>Perfekt</b> wird mit der Gegenwartsform von haber und dem Partizip gebildet. Es wird häufig für Vergangenes mit Gegenwartsbezug verwendet; der Gebrauch variiert regional, auch innerhalb Kolumbiens. Frage deine Lehrkraft nach ihren bevorzugten Formen.",
     examples: [["Hoy <u>he estudiado</u> español.", "Heute habe ich Spanisch gelernt."]],
@@ -64,10 +282,37 @@ const grammarTopics = [
   },
   {
     id: "pasados", number: "01", title: "Vergangenheit: Indefinido & Imperfecto", category: "tenses",
-    subtitle: "Abgeschlossene Ereignisse und Beschreibungen im Kontrast.",
-    rule: "<b>Indefinido</b> erzählt ein begrenztes, abgeschlossenes Ereignis. <b>Imperfecto</b> rahmt, beschreibt Gewohnheiten oder setzt den Hintergrund. Entscheidend ist oft der Blickwinkel, nicht nur das Zeitwort.",
-    examples: [["Ayer <u>llegó</u> tarde.", "Gestern kam er spät (ein abgeschlossenes Ereignis)."], ["De niño, <u>jugaba</u> aquí.", "Als Kind spielte ich hier (Gewohnheit)."], ["<u>Hablábamos</u> cuando <u>sonó</u> el teléfono.", "Wir redeten, als das Telefon klingelte (Hintergrund + Ereignis)."]],
-    tip: "Frage dich: Erzähle ich, was geschah, oder beschreibe ich die Situation?"
+    group: "pasados", forms: [conjugationSets.indefinido, conjugationSets.imperfecto, conjugationSets.continuo],
+    subtitle: "Indefinido, Imperfecto, laufende Vergangenheit & Perfecto im Zusammenhang.",
+    rule: "<b>Indefinido</b> stellt ein abgeschlossenes Ereignis als Ganzes dar oder reiht Ereignisse aneinander. <b>Imperfecto</b> beschreibt Gewohnheiten, Alter, Uhrzeit, Zustände oder den Hintergrund. <b>Estaba + Gerundium</b> hebt einen laufenden Vorgang in der Vergangenheit hervor. <b>Perfecto compuesto</b> verbindet Vergangenes häufig mit einem offenen Zeitraum oder Gegenwartsbezug; Gebrauch und Präferenz unterscheiden sich regional, auch in Kolumbien.",
+    examples: [["Ayer <u>comí</u> empanadas.", "Gestern aß ich Empanadas (abgeschlossen)."], ["Cuando era niño, <u>vivía</u> en Cali.", "Als ich Kind war, lebte ich in Cali (Hintergrund/Zustand)."], ["<u>Estaba estudiando</u> cuando me llamaste.", "Ich war gerade am Lernen, als du mich anriefst."], ["¿<u>Has viajado</u> alguna vez a Colombia?", "Bist du schon einmal nach Kolumbien gereist? (Perfecto; regionaler Gebrauch beachten.)"]],
+    tip: "Kontrast: Estoy cansado beschreibt einen Zustand, estaba cansado einen Zustand im damaligen Hintergrund. „Hoy aprendimos“ kann im kolumbianischen Spanisch passend sein, obwohl hoy den Tag noch nicht beendet.",
+    guidance: "Indefinido und Imperfecto unterscheiden sich vor allem im Blickwinkel – abgeschlossenes Ereignis versus Hintergrund, Gewohnheit oder Zustand. Der Perfecto-Gebrauch innerhalb Kolumbiens ist nicht einheitlich; folge für regionale Präferenzen deiner Lehrkraft.",
+    roadmap: "Zum Nachholen: erst regelmäßige Präsensformen und Stammwechsel, dann Indefinido und die wichtigsten unregelmäßigen Stämme; anschließend Imperfecto, laufende Vergangenheit mit estaba + Gerundium und zum Schluss der regionale Gebrauch des Perfecto."
+  },
+  {
+    id: "pasado-pluscuamperfecto", number: "03", title: "Pretérito pluscuamperfecto", category: "tenses",
+    group: "pasados", forms: [conjugationSets.pluscuamperfecto],
+    subtitle: "Ein Ereignis lag vor einem anderen vergangenen Ereignis.",
+    rule: "<b>Imperfecto von haber + Partizip</b> ordnet ein Geschehen zeitlich vor einen anderen vergangenen Bezugspunkt ein.",
+    examples: [["Cuando llegué, la reunión ya <u>había empezado</u>.", "Als ich ankam, hatte die Besprechung schon begonnen."]],
+    tip: "Frage: Was war bereits geschehen, als das spätere Ereignis eintrat?"
+  },
+  {
+    id: "futuro-perifrastico", number: "03", title: "Zukunft: ir a + Infinitiv", category: "tenses",
+    group: "futuro", forms: [conjugationSets.futuroPerifrastico],
+    subtitle: "Pläne und Absichten ausdrücken.",
+    rule: "Präsens von <b>ir</b> + <b>a</b> + Infinitiv. Das Hauptverb bleibt im Infinitiv.",
+    examples: [["Mañana <u>voy a estudiar</u>.", "Morgen werde ich lernen."]],
+    tip: "Die Form von ir richtet sich nach der Person; das zweite Verb wird nicht konjugiert."
+  },
+  {
+    id: "futuro-simple", number: "04", title: "Futuro simple", category: "tenses",
+    group: "futuro", forms: [conjugationSets.futuroSimple],
+    subtitle: "Vorhersagen, Vermutungen und Zukunftsaussagen.",
+    rule: "Die Endungen kommen an den ganzen Infinitiv. Bei wichtigen Verben verändert sich der Stamm.",
+    examples: [["Creo que mañana <u>lloverá</u>.", "Ich glaube, dass es morgen regnen wird."]],
+    tip: "Im Gespräch ist ir a + Infinitiv oft ebenfalls passend; die Wahl hängt von Perspektive und Kontext ab."
   },
   {
     id: "subjuntivo", number: "02", title: "Subjuntivo: Wunsch, Zweifel & Wertung", category: "complex",
@@ -120,6 +365,7 @@ const grammarTopics = [
   },
   {
     id: "relativzeiten", number: "09", title: "Consecutio temporum", category: "tenses",
+    group: "weitere-zeitformen",
     subtitle: "Wie Haupt- und Nebensatz zeitlich zusammenwirken.",
     rule: "Die Zeitform des Hauptsatzes beeinflusst häufig die Wahl in abhängigen Sätzen. Nach einem Vergangenheitsverb der Einflussnahme steht oft der <b>Imperfecto de Subjuntivo</b>; bei zeitgleicher oder vorzeitiger Handlung hilft die Frage nach dem Bezugspunkt.",
     examples: [["Quería que me <u>acompañaras</u>.", "Ich wollte, dass du mich begleitest."], ["Dudaba que lo <u>hubieran terminado</u>.", "Ich bezweifelte, dass sie es fertiggestellt hatten."]],
@@ -127,6 +373,7 @@ const grammarTopics = [
   },
   {
     id: "periphrasen", number: "10", title: "Verbperiphrasen & Nuancen", category: "tenses",
+    group: "weitere-zeitformen",
     subtitle: "Verbindungen wie llevar + gerundio und acabar de + Infinitiv.",
     rule: "Verbperiphrasen kombinieren ein Hilfsverb mit Infinitiv, Gerundium oder Partizip und drücken z. B. Verlauf, Beginn, Ende oder Dauer aus. Die Bedeutung ergibt sich aus der gesamten Konstruktion.",
     examples: [["<u>Llevo</u> tres años <u>estudiando</u> español.", "Ich lerne seit drei Jahren Spanisch."], ["<u>Acaba de llegar</u>.", "Er/Sie ist gerade angekommen."], ["<u>Dejó de fumar</u>.", "Er/Sie hörte mit dem Rauchen auf."]],
@@ -135,6 +382,16 @@ const grammarTopics = [
 ];
 
 const contextualVocabulary = [
+  {
+    pattern: /\b(marcador|marcadores|tiempo|tiempos|desde|hace un tiempo|ayer|anoche|repentino|repentina|sudden|suddenly|de repente)\b/,
+    words: [
+      { spanish: "ayer", german: "gestern", topic: "Zeitangaben", example: "Ayer estudié español.", exampleDe: "Gestern lernte ich Spanisch." },
+      { spanish: "anoche", german: "gestern Abend; letzte Nacht", topic: "Zeitangaben", example: "Anoche vi una película.", exampleDe: "Gestern Abend sah ich einen Film." },
+      { spanish: "la semana pasada", german: "letzte Woche", topic: "Zeitangaben", example: "La semana pasada fui al cine.", exampleDe: "Letzte Woche ging ich ins Kino." },
+      { spanish: "de repente", german: "plötzlich", topic: "Zeitangaben", example: "De repente sonó el teléfono.", exampleDe: "Plötzlich klingelte das Telefon." },
+      { spanish: "desde hace", german: "seit; seit ... (Dauer bis jetzt)", topic: "Zeitangaben", example: "Vivo aquí desde hace dos años.", exampleDe: "Ich lebe seit zwei Jahren hier." }
+    ]
+  },
   {
     pattern: /\b(verdura|verduras|vegetal|vegetales|gemuse|tomate|tomaten|zanahoria|mohrrube|karotte|pimiento|paprika|pepino|gurke|cebolla|zwiebel|brocoli|brokkoli|berenjena|aubergine)\b/,
     words: [
@@ -377,37 +634,66 @@ function toggleReviewDirection() {
   if (!document.querySelector("#review-panel").classList.contains("hidden")) renderReviewCard();
 }
 
+function renderConjugationTable(table) {
+  return `<div class="grammar-table-block"><h5>${escapeHTML(table.title)}</h5><div class="grammar-table-scroll"><table class="grammar-table"><thead><tr>${table.headers.map((header) => `<th scope="col">${escapeHTML(header)}</th>`).join("")}</tr></thead><tbody>${table.rows.map((row) => `<tr>${row.map((cell, index) => `${index === 0 ? "<th scope=\"row\">" : "<td>"}${escapeHTML(cell)}${index === 0 ? "</th>" : "</td>"}`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+}
+
+function renderTenseForm(form) {
+  return `<details class="tense-form">
+    <summary><span>${escapeHTML(form.title)}</span><small>${escapeHTML(form.usage)}</small><span class="grammar-chevron">⌄</span></summary>
+    <div class="tense-form-body">
+      <p><b>Wann und warum?</b> ${escapeHTML(form.usage)}</p>
+      <p><b>Bildung:</b> ${escapeHTML(form.formation)}</p>
+      ${form.tables.map(renderConjugationTable).join("")}
+      <div class="grammar-example"><strong>${escapeHTML(form.example)}</strong><span>${escapeHTML(form.translation)}</span></div>
+    </div>
+  </details>`;
+}
+
 function renderGrammar() {
   const query = document.querySelector("#grammar-search").value.trim().toLocaleLowerCase("de");
   const courseTopics = new Set(state.grammarNotes.map((note) => note.topicId));
-  const visibleTopics = new Set(courseTopics);
-  const prerequisites = {
-    "regelmaessige-verben": ["anrede", "presente"], kontraktionen: ["articulos"],
-    presente: ["anrede"], perfecto: ["anrede", "presente"], pasados: ["anrede", "presente", "perfecto"], subjuntivo: ["anrede", "presente"],
-    "subjuntivo-tiempo": ["anrede", "presente", "subjuntivo"], konditional: ["anrede", "presente", "subjuntivo"],
-    relativzeiten: ["anrede", "presente", "pasados", "subjuntivo"], periphrasen: ["anrede", "presente"]
-  };
-  for (const id of courseTopics) for (const related of prerequisites[id] || []) visibleTopics.add(related);
   const topics = grammarTopics.filter((topic) => {
     const matchesFilter = grammarFilter === "all" || topic.category === grammarFilter;
     const notes = state.grammarNotes.filter((note) => note.topicId === topic.id);
-    const content = `${topic.title} ${topic.subtitle} ${topic.rule} ${topic.examples.flat().join(" ")} ${topic.tip} ${notes.map((note) => note.text).join(" ")}`.toLocaleLowerCase("de");
-    return visibleTopics.has(topic.id) && matchesFilter && content.includes(query);
+    const forms = (topic.forms || []).map((form) => `${form.title} ${form.usage} ${form.formation} ${form.example} ${form.translation} ${form.tables.flatMap((table) => [table.title, ...table.headers, ...table.rows.flat()]).join(" ")}`).join(" ");
+    const content = `${topic.title} ${topic.subtitle} ${topic.rule} ${topic.examples.flat().join(" ")} ${topic.tip} ${topic.guidance || ""} ${topic.roadmap || ""} ${forms} ${notes.map((note) => note.text).join(" ")}`.toLocaleLowerCase("de");
+    return matchesFilter && content.includes(query);
   });
-  document.querySelector("#grammar-grid").innerHTML = topics.map((topic) => `
-    <details class="grammar-card">
-      <summary class="grammar-card-head">
-        <span class="grammar-number">${topic.number}</span>
-        <span class="grammar-card-title"><h3>${escapeHTML(topic.title)}</h3><p>${courseTopics.has(topic.id) ? "Aus deinen Unterlagen" : "Ergänzung: passende Grundlage"} · ${escapeHTML(topic.subtitle)}</p></span>
-        <span class="grammar-chevron">⌄</span>
-      </summary>
-      <div class="grammar-card-body">
-        <div class="grammar-rule">${topic.rule}</div>
-        <div class="grammar-examples">${topic.examples.map(([example, translation]) => `<div class="grammar-example"><strong>${example}</strong><span>${escapeHTML(translation)}</span></div>`).join("")}</div>
-        <div class="grammar-tip">${escapeHTML(topic.tip)}</div>
-        ${renderGrammarNotes(topic.id)}
-      </div>
-    </details>`).join("");
+  const revealResults = Boolean(query) || grammarFilter !== "all";
+  const groups = grammarThemes.map((theme) => {
+    const groupTopics = topics.filter((topic) => (topic.group || topic.category) === theme.id)
+      .sort((a, b) => a.number.localeCompare(b.number, "en", { numeric: true }));
+    if (!groupTopics.length) return "";
+    const cards = groupTopics.map((topic) => `
+      <details class="grammar-card${revealResults ? " open" : ""}">
+        <summary class="grammar-card-head">
+          <span class="grammar-number">${topic.number}</span>
+          <span class="grammar-card-title"><h3>${escapeHTML(topic.title)}</h3><p>${courseTopics.has(topic.id) ? "Unterrichtsthema" : "Übersicht"} · ${escapeHTML(topic.subtitle)}</p></span>
+          <span class="grammar-chevron">⌄</span>
+        </summary>
+        <div class="grammar-card-body">
+          ${topic.rule ? `<div class="grammar-rule">${topic.rule}</div>` : ""}
+          ${(topic.forms || []).map(renderTenseForm).join("")}
+          <div class="grammar-examples">${topic.examples.map(([example, translation]) => `<div class="grammar-example"><strong>${example}</strong><span>${escapeHTML(translation)}</span></div>`).join("")}</div>
+          <div class="grammar-tip">${escapeHTML(topic.tip)}</div>
+          ${topic.guidance ? `<div class="grammar-guidance"><b>Regionale Einordnung</b><p>${escapeHTML(topic.guidance)}</p></div>` : ""}
+          ${topic.roadmap ? `<div class="grammar-roadmap"><b>Reihenfolge zum Nachholen</b><p>${escapeHTML(topic.roadmap)}</p></div>` : ""}
+          ${renderGrammarNotes(topic.id)}
+        </div>
+      </details>`).join("");
+    return `<section class="grammar-theme">
+      <details class="grammar-theme-panel${revealResults ? " open" : ""}">
+        <summary class="grammar-theme-head">
+          <span class="grammar-theme-mark">${String(grammarThemes.indexOf(theme) + 1).padStart(2, "0")}</span>
+          <span class="grammar-theme-title"><h2>${escapeHTML(theme.title)}</h2><p>${escapeHTML(theme.subtitle)}</p></span>
+          <span class="grammar-theme-count">${groupTopics.length} ${groupTopics.length === 1 ? "Thema" : "Themen"} <span class="grammar-chevron">⌄</span></span>
+        </summary>
+        <div class="grammar-theme-body">${cards}</div>
+      </details>
+    </section>`;
+  }).join("");
+  document.querySelector("#grammar-grid").innerHTML = groups;
   document.querySelector("#grammar-empty").classList.toggle("hidden", topics.length > 0);
 }
 
@@ -416,11 +702,45 @@ function renderGrammarNotes(topicId) {
   if (!notes.length) return "";
   const lines = notes.flatMap((note) => note.text.split(/\r?\n/)).map((line) => line.trim()).filter(Boolean);
   const sources = [...new Set(notes.map((note) => note.fileName).filter(Boolean))];
-  return `<section class="imported-note">
-    <h4>Deine Unterrichtsnotizen</h4>
-    ${lines.map((line) => `<p>${escapeHTML(line)}</p>`).join("")}
+  return `<details class="imported-note">
+    <summary>Deine Unterrichtsnotizen ansehen (${lines.length})</summary>
+    <h4>Dein Grammatikblock aus dem Unterricht</h4>
+    ${renderGrammarText(lines)}
     ${sources.length ? `<details class="note-sources"><summary>Quellen</summary><p>${sources.map(escapeHTML).join(", ")}</p></details>` : ""}
-  </section>`;
+  </details>`;
+}
+
+function renderGrammarText(lines) {
+  const blocks = [];
+  let paragraph = [];
+  let list = [];
+  const flushParagraph = () => {
+    if (paragraph.length) blocks.push(`<p>${paragraph.map((line) => {
+      const escaped = escapeHTML(line);
+      return escaped.replace(/^([^:]{1,28}:)\s/, "<strong>$1</strong> ");
+    }).join("<br>")}</p>`);
+    paragraph = [];
+  };
+  const flushList = () => {
+    if (list.length) blocks.push(`<ul>${list.map((line) => `<li>${escapeHTML(line)}</li>`).join("")}</ul>`);
+    list = [];
+  };
+  for (const line of lines) {
+    if (/^(?:[-*•]|\d+[.)])\s+/.test(line)) {
+      flushParagraph();
+      list.push(line.replace(/^(?:[-*•]|\d+[.)])\s+/, ""));
+    } else if (line.length <= 90 && !/[.!?:;]$/.test(line) && !/\s{2,}/.test(line)) {
+      flushParagraph();
+      flushList();
+      blocks.push(`<h5>${escapeHTML(line)}</h5>`);
+    } else {
+      flushList();
+      paragraph.push(line);
+    }
+  }
+  flushParagraph();
+  flushList();
+  return blocks.join("");
 }
 
 function startReview() {
@@ -578,6 +898,8 @@ function findContextualSuggestions(importedWords) {
 }
 
 const grammarMatchers = [
+  ["marcadores-tiempo", /\b(marcadores? de tiempo|zeitmarker|zeitmarkierungen)\b/i],
+  ["pasados", /\b(pasados mas comunes|pasados|pasado simple|pasado imperfecto|pasado continuo|pasado perfecto|pretérito simple|pretérito imperfecto)\b/i],
   ["gustos", /\b(gustar|encantar|interesar|gustos y sentimientos|vorlieben und gefuhle|me gusta|dar miedo)\b/i],
   ["articulos", /\b(articulos definidos|articulos indefinidos|articulos|artikel|genus|geschlecht)\b/i],
   ["kontraktionen", /\b(contracciones|kontraktionen|kontraktion)\b/i],
@@ -586,9 +908,11 @@ const grammarMatchers = [
   ["anrede", /\b(pronombres de tratamiento|anredeformen|anrede|usted y ustedes|ustedes y usted|voseo|ustedeo|tuteo)\b/i],
   ["relativzeiten", /\b(consecutio temporum|zeitfolge|concordancia de tiempos)\b/i],
   ["subjuntivo-tiempo", /\b(cuando|en cuanto|hasta que)\b.*\b(subjuntivo|futuro|zukunft)\b|\b(subjuntivo)\b.*\b(cuando|en cuanto|hasta que)\b/i],
+  ["futuro-simple", /\b(futuro simple|futuro|zukunft|ir a \+ infinitivo)\b/i],
   ["subjuntivo", /\b(subjuntivo|conjuntivo)\b/i],
+  ["pasado-pluscuamperfecto", /\b(pluscuamperfecto|preterito pluscuamperfecto)\b/i],
   ["perfecto", /\b(perfecto compuesto|preterito perfecto|perfekt)\b/i],
-  ["pasados", /\b(indefinido|imperfecto|preterito|vergange(nheit|nheitsformen)|zeitformen|zeiten|tiempos verbales)\b/i],
+  ["pasados", /\b(indefinido|imperfecto|preterito|pasados mas comunes|pasado simple|pasado imperfecto|pasado continuo|pasado perfecto|vergange(nheit|nheitsformen)|zeitformen|zeiten|tiempos verbales)\b/i],
   ["presente", /\b(presente|prasens|gegenwart)\b/i],
   ["konditional", /\b(condicional|konditional|konditionalsatz|bedingungssatz|oraciones condicionales)\b/i],
   ["relative", /\b(relativsatz|relativsatze|relativos|relativpronomen)\b/i],
@@ -622,25 +946,36 @@ function parseNotes(text) {
     if (!line) continue;
     const clean = line.replace(/^#{1,6}\s*/, "").replace(/^[-*]\s+/, "").trim();
     const match = grammarMatchers.find(([, pattern]) => pattern.test(normalizedText(clean)));
-    const heading = /^#{1,6}\s/.test(line);
-    const plainHeading = match && normalizedText(clean).replace(/[:.]\s*$/, "") === normalizedText(clean).match(match[1])?.[0];
+    const heading = /^#\s/.test(line);
+    const subheading = /^#{2,6}\s/.test(line);
+    const pair = clean.match(/^(.{1,100}?)\s+(?:=|→|–|—|-)\s+(.{1,160})$/);
+    if (pair && !grammarId && !/^#{1,6}\s/.test(line)) {
+      words.push({ spanish: pair[1], german: pair[2], topic });
+      continue;
+    }
+    if (subheading && grammarId) {
+      grammarLines.push(clean);
+      continue;
+    }
+    const plainHeading = match && clean.length <= 72 && !/[,.!?;:]/.test(clean) && !/\s{2,}/.test(clean);
     if (match && (heading || !grammarId || plainHeading)) {
       flushGrammar();
       grammarId = match[0];
       grammarLines.push(clean);
       continue;
     }
-    if (heading) {
+    if (/^#{1,6}\s/.test(line)) {
       flushGrammar();
+      if (/^(?:vocabulario|vokabeln|wortschatz|gramatica|grammatik|unterlagen|erganzungen|erganzung)\b/i.test(normalizedText(clean))) {
+        grammarId = null;
+        continue;
+      }
       topic = clean;
       grammarId = null;
       unassigned.push(clean);
       continue;
     }
-    const pair = clean.match(/^(.{1,100}?)\s+(?:=|→|–|—|-)\s+(.{1,160})$/);
-    if (pair && !grammarId) {
-      words.push({ spanish: pair[1], german: pair[2], topic });
-    } else if (grammarId) {
+    if (grammarId) {
       grammarLines.push(clean);
     } else {
       unassigned.push(clean);

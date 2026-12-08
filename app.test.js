@@ -47,7 +47,8 @@ test("starts empty and resets old words once while preserving grammar", () => {
   const fresh = app();
   assert.equal(fresh.execute("state.words.length"), 0);
   fresh.execute("renderGrammar()");
-  assert.equal(fresh.document.querySelector("#grammar-grid").innerHTML, "");
+  assert.match(fresh.document.querySelector("#grammar-grid").innerHTML, /Vergangenheit/);
+  assert.match(fresh.document.querySelector("#grammar-grid").innerHTML, /Zukunft/);
 
   const legacy = app({ grammarNotes: [{ topicId: "subjuntivo", text: "Nota", fileName: "kurs.md" }], words: [
     { spanish: "nuevo", source: "curated", reps: 0, interval: 0 },
@@ -109,7 +110,7 @@ test("reviews follow 1, 3, 7, 14 days; failure resets and is due after ten minut
   assert.equal(a.execute("state.words[0].interval"), 3);
 });
 
-test("shows imported grammar and related foundations but not unrelated topics", async () => {
+test("shows imported grammar in the full topic overview", async () => {
   const a = app();
   await a.context.importWords({ name: "zeiten.md", text: async () => "# Indefinido\nAyer fui al mercado.\n# Andere Notizen\nungeklärt" });
   const html = a.document.querySelector("#grammar-grid").innerHTML;
@@ -118,8 +119,8 @@ test("shows imported grammar and related foundations but not unrelated topics", 
   assert.match(html, /Pretérito perfecto/);
   assert.match(html, /ustedes/);
   assert.match(html, /3\. Person Plural/);
-  assert.match(html, /Ergänzung: passende Grundlage/);
-  assert.doesNotMatch(html, /Relativsätze/);
+  assert.match(html, /Übersicht/);
+  assert.match(html, /Relativsätze/);
   assert.match(a.document.querySelector("#import-results").innerHTML, /ungeklärt/);
   await a.context.importWords({ name: "zeiten.md", text: async () => "# Indefinido\nAyer fui al mercado." });
   assert.equal(a.execute("state.importReports[0].notes"), 0);
@@ -188,4 +189,80 @@ test("places preferences and feelings in their own grammar block", async () => {
   const html = a.document.querySelector("#grammar-grid").innerHTML;
   assert.match(html, /Vorlieben &amp; Gefühle/);
   assert.match(html, /A ustedes les/);
+});
+
+test("imports Colombian tense lesson into coherent marker and past-tense blocks", async () => {
+  const a = app();
+  const text = readFileSync(`${__dirname}/../clase3-import.txt`, "utf8");
+  await a.context.importWords({ name: "clase3.txt", text: async () => text });
+  const notes = a.execute("state.grammarNotes");
+  assert.equal(notes.filter((note) => note.topicId === "marcadores-tiempo").length, 1, JSON.stringify(notes.filter((note) => note.topicId === "marcadores-tiempo")));
+  assert.equal(notes.filter((note) => note.topicId === "pasados").length, 5);
+  assert.match(notes.find((note) => note.topicId === "marcadores-tiempo").text, /Hoy aprendimos español/);
+  assert.match(notes.filter((note) => note.topicId === "pasados").map((note) => note.text).join("\n"), /vosotros-form/i);
+  assert.ok(a.execute("state.words.some(word => word.spanish === 'marcadores de tiempo')"));
+  assert.ok(a.execute("state.words.some(word => word.spanish === 'hace un tiempo')"));
+  assert.ok(a.execute("state.words.some(word => word.spanish === 'la regla de oro')"));
+  assert.ok(a.execute("state.words.some(word => word.spanish === 'la semana pasada')"));
+  assert.equal(a.execute("state.importReports[0].unassigned.length"), 0);
+  a.execute("renderGrammar()");
+  const html = a.document.querySelector("#grammar-grid").innerHTML;
+  assert.match(html, /Zeitmarker &amp; zeitliche Einordnung/);
+  assert.match(html, /Vergangenheit: Indefinido &amp; Imperfecto/);
+  assert.match(html, /Reihenfolge zum Nachholen/);
+  assert.match(html, /hechos en secuencia|Ereignisse in einer Folge/i);
+});
+
+test("imports lesson 4 aspect notes and vocabulary into the past-tense block", async () => {
+  const a = app();
+  const text = readFileSync(`${__dirname}/../clase4-import.txt`, "utf8");
+  await a.context.importWords({ name: "clase4.txt", text: async () => text });
+  const notes = a.execute("state.grammarNotes.filter(note => note.topicId === 'pasados')");
+  assert.equal(notes.length, 3);
+  const lesson = notes.map((note) => note.text).join("\n");
+  assert.match(lesson, /Imperfecto von estar \+ Gerundium/);
+  assert.match(lesson, /estábamos viendo una película/);
+  assert.match(lesson, /impreso; imprimido ist ebenfalls gebräuchlich/);
+  assert.match(lesson, /¿Probaste ese café ayer\?/);
+  assert.ok(a.execute("state.words.some(word => word.spanish === 'cantar')"));
+  assert.ok(a.execute("state.words.some(word => word.spanish === 'volver')"));
+  assert.ok(a.execute("state.words.some(word => word.spanish === 'el gerundio')"));
+  assert.equal(a.execute("state.importReports[0].unassigned.length"), 0);
+});
+
+test("shows forms as theme cards with regular tables, irregular forms, and usage guidance", () => {
+  const a = app();
+  a.execute("renderGrammar()");
+  const html = a.document.querySelector("#grammar-grid").innerHTML;
+  for (const phrase of [
+    "Gegenwart", "Vergangenheit", "Zukunft", "Indefinido", "Imperfecto",
+    "Pasado continuo", "Pretérito perfecto compuesto", "Pretérito pluscuamperfecto",
+    "ir a + Infinitiv", "Futuro simple", "Wann und warum?", "hablaron",
+    "comíamos", "tendré", "hecho", "leyendo"
+  ]) assert.match(html, new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), phrase);
+  assert.equal((html.match(/class="grammar-theme-panel"/g) || []).length, 8);
+  assert.match(html, /class="tense-form"/);
+  assert.match(html, /class="grammar-table"/);
+});
+
+test("imports future and pluscuamperfecto lesson headings into their themes", async () => {
+  const a = app();
+  await a.context.importWords({ name: "zukunft.md", text: async () => "# Futuro simple\nMañana hablaré con mi profesora." });
+  await a.context.importWords({ name: "past.md", text: async () => "# Pretérito pluscuamperfecto\nCuando llegué, ya habían salido." });
+  const html = a.document.querySelector("#grammar-grid").innerHTML;
+  assert.match(html, /Zukunft/);
+  assert.match(html, /futuro simple/i);
+  assert.match(html, /Pretérito pluscuamperfecto/);
+  assert.match(html, /habían/);
+});
+
+test("search opens the matching form and its theme", () => {
+  const a = app();
+  a.document.querySelector("#grammar-search").value = "tendré";
+  a.execute("renderGrammar()");
+  const html = a.document.querySelector("#grammar-grid").innerHTML;
+  assert.match(html, /<details class="grammar-theme-panel open">/);
+  assert.match(html, /Futuro simple/);
+  assert.match(html, /<details class="grammar-card open">/);
+  assert.doesNotMatch(html, /Pretérito indefinido/);
 });

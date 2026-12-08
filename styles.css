@@ -107,10 +107,20 @@ h1 em { color: #658474; font-weight: 500; }
 .import-report p { margin: 10px 0 4px; }
 .import-report ul { margin: 5px 0; padding-left: 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .imported-note { margin-top: 16px; padding: 14px; border-radius: 8px; background: #edf4ef; color: #344d3c; font-size: 12px; line-height: 1.65; }
+.imported-note > summary { cursor: pointer; color: #31523b; font-weight: 700; }
+.imported-note[open] > summary { margin-bottom: 10px; }
 .imported-note h4 { margin: 0 0 8px; color: #254c3c; font-size: 12px; }
 .imported-note p { margin: 7px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .note-sources { margin-top: 12px; color: #526a58; font-size: 10px; }
 .note-sources summary { cursor: pointer; }
+.imported-note ul { margin: 8px 0 0; padding-left: 22px; }
+.imported-note li { margin-top: 5px; }
+.imported-note h5 { margin: 14px 0 4px; color: #2f513a; font-size: 11px; }
+.imported-note h5:first-child { margin-top: 0; }
+.imported-note strong { color: #344f3c; }
+.grammar-guidance, .grammar-roadmap { margin-top: 12px; padding: 11px 12px; border-radius: 7px; background: #f3f5ef; color: #3e5544; font-size: 10px; line-height: 1.65; }
+.grammar-guidance p, .grammar-roadmap p { margin: 4px 0 0; }
+.grammar-roadmap { border-left: 3px solid #7d9d83; }
 .level-overview { margin-top: 24px; padding: 18px; border: 1px solid #e8e9e1; border-radius: 10px; background: #fff; }
 .level-overview-heading { display: flex; justify-content: space-between; align-items: end; gap: 12px; }
 .level-overview-heading .eyebrow { margin-bottom: 5px; }
@@ -193,7 +203,18 @@ h1 em { color: #658474; font-weight: 500; }
 .grammar-intro p { flex: 1; margin: 0; color: #7a867b; font-size: 10px; line-height: 1.6; }
 .grammar-intro p b { color: #3d5a46; }
 .grammar-level { padding: 5px 7px; border-radius: 5px; background: #fff; color: #66836b; font-size: 8px; white-space: nowrap; }
-.grammar-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+.grammar-grid { display: grid; grid-template-columns: 1fr; gap: 11px; }
+.grammar-theme { min-width: 0; }
+.grammar-theme-panel { overflow: hidden; border: 1px solid #e1e6de; border-radius: 10px; background: #f7f9f5; }
+.grammar-theme-head { display: flex; align-items: center; gap: 12px; padding: 16px; cursor: pointer; list-style: none; }
+.grammar-theme-head::-webkit-details-marker { display: none; }
+.grammar-theme-mark { display: grid; flex: 0 0 35px; width: 35px; height: 35px; place-items: center; border-radius: 10px; background: #e8f0e9; color: #42654d; font: 14px var(--serif); }
+.grammar-theme-title { flex: 1; min-width: 0; }
+.grammar-theme-title h2 { margin: 0 0 3px; color: #2f4939; font: 600 18px var(--serif); }
+.grammar-theme-title p { margin: 0; color: #748176; font-size: 10px; line-height: 1.5; }
+.grammar-theme-count { display: flex; align-items: center; gap: 9px; color: #77847a; font-size: 9px; white-space: nowrap; }
+.grammar-theme-panel[open] > .grammar-theme-head { border-bottom: 1px solid #e5e9e2; background: #fff; }
+.grammar-theme-body { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 11px; }
 .grammar-card { overflow: hidden; border: 1px solid #e7e8e1; border-radius: 9px; background: #fff; }
 .grammar-card-head { display: flex; align-items: flex-start; gap: 11px; padding: 16px 16px 12px; cursor: pointer; list-style: none; }
 .grammar-card-head::-webkit-details-marker { display: none; }
@@ -212,6 +233,25 @@ h1 em { color: #658474; font-weight: 500; }
 .grammar-example strong { display: block; color: #375341; font: italic 12px var(--serif); }
 .grammar-example span { display: block; margin-top: 3px; color: #8b958c; font-size: 9px; }
 .grammar-tip { margin-top: 9px; padding-left: 9px; border-left: 2px solid #dfb487; color: #8a775f; font-size: 9px; line-height: 1.6; }
+.tense-form { margin-top: 12px; border: 1px solid #e6ebe4; border-radius: 7px; background: #f9fbf8; }
+.tense-form > summary { display: flex; align-items: center; gap: 9px; padding: 10px; cursor: pointer; list-style: none; }
+.tense-form > summary::-webkit-details-marker { display: none; }
+.tense-form > summary > span:first-child { color: #35523e; font: 600 13px var(--serif); }
+.tense-form > summary small { flex: 1; color: #68766d; font-size: 9px; line-height: 1.5; }
+.tense-form > summary .grammar-chevron { flex: 0 0 auto; }
+.tense-form[open] > summary { border-bottom: 1px solid #e6ebe4; }
+.tense-form-body { padding: 10px; }
+.tense-form-body > p { margin: 6px 0; color: #68756c; font-size: 10px; line-height: 1.65; }
+.tense-form-body > p b { color: #405b48; }
+.grammar-table-block { margin-top: 12px; }
+.grammar-table-block h5 { margin: 0 0 6px; color: #637367; font-size: 9px; }
+.grammar-table-scroll { max-width: 100%; overflow-x: auto; border: 1px solid #e7ebe5; border-radius: 6px; background: #fff; -webkit-overflow-scrolling: touch; }
+.grammar-table { width: 100%; border-collapse: collapse; font-size: 9px; text-align: left; }
+.grammar-table th, .grammar-table td { min-width: 66px; padding: 7px 8px; border-bottom: 1px solid #edf0eb; white-space: nowrap; }
+.grammar-table thead th { background: #f1f5f0; color: #4a6650; font-size: 8px; }
+.grammar-table tbody th { color: #53665a; font-weight: 600; }
+.grammar-table tbody td { color: #67756b; }
+.grammar-table tr:last-child > * { border-bottom: 0; }
 .grammar-footnote { margin-top: 17px; color: #999f98; font-size: 9px; line-height: 1.6; }
 .toast { position: fixed; z-index: 5; right: 25px; bottom: 24px; max-width: calc(100vw - 40px); padding: 12px 16px; border-radius: 8px; background: #204d40; color: #fff; box-shadow: 0 8px 24px #172f2626; font-size: 11px; }
 
@@ -263,6 +303,11 @@ h1 em { color: #436b55; }
   .stat-card { min-height: 105px; }
   .stat-icon { float: right; }
   .path-grid, .grammar-grid { grid-template-columns: 1fr; }
+  .grammar-theme-body { grid-template-columns: 1fr; padding: 8px; }
+  .grammar-theme-head { gap: 9px; padding: 13px 11px; }
+  .grammar-theme-title h2 { font-size: 16px; }
+  .grammar-theme-count { gap: 4px; font-size: 8px; }
+  .grammar-table { width: max-content; min-width: 100%; }
   .path-card { min-height: 154px; }
   .research-note { flex-wrap: wrap; }
   .research-note button { margin-left: 19px; }
