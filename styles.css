@@ -206,10 +206,11 @@ h1 em { color: #658474; font-weight: 500; }
 .grammar-grid { display: grid; grid-template-columns: 1fr; gap: 11px; }
 .anchor-phrase-intro { display: grid; gap: 5px; margin: 20px 0 14px; padding: 14px 16px; border: 1px solid #e5e8df; border-radius: 8px; background: #eef2eb; color: #526657; font-size: 10px; line-height: 1.65; }
 .anchor-phrase-intro b { color: #35523e; }
+.anchor-phrase-group { margin: 22px 0; }
+.anchor-phrase-group > h2 { margin: 0 0 10px; font: 600 18px var(--serif); }
 .anchor-phrase-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .anchor-phrase-card { position: relative; min-width: 0; padding: 17px 18px; border: 1px solid #e7e8e1; border-radius: 9px; background: #fff; }
-.anchor-phrase-number { float: right; color: #a0aa9f; font: 12px var(--serif); }
-.anchor-phrase-card h2 { margin: 0 28px 5px 0; color: #315343; font: 600 17px var(--serif); }
+.anchor-phrase-card h3 { margin: 0 0 5px; color: #315343; font: 600 17px var(--serif); }
 .anchor-phrase-translation { margin: 0 0 10px; color: #7c6c51; font-size: 11px; font-weight: 700; }
 .anchor-phrase-card > p:not(.anchor-phrase-translation) { margin: 0; color: #758078; font-size: 10px; line-height: 1.65; }
 .anchor-phrase-examples { display: grid; gap: 7px; margin-top: 11px; }

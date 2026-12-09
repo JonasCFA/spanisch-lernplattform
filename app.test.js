@@ -351,6 +351,31 @@ test("keeps reusable native-like expression patterns separate from grammar and v
   assert.doesNotMatch(html, /acabo de \+ infinitivo/);
 });
 
+test("groups everyday Anchor Phrases and finds examples without Spanish accents", () => {
+  const a = app();
+  a.execute("renderAnchorPhrases()");
+  const html = a.document.querySelector("#anchor-phrase-grid").innerHTML;
+  for (const text of [
+    "Meinung &amp; Gespräch", "Verstehen &amp; Nachfragen", "Unterwegs &amp; Einkaufen",
+    "Planen &amp; Verabreden", "la verdad es que + Aussage", "¿me regala + nombre, por favor?",
+    "¿dónde queda + lugar?", "¿te / le viene bien + momento?"
+  ]) assert.ok(html.includes(text), text);
+  assert.match(html, /que ohne Akzent/);
+  assert.match(html, /nicht, dass die Ware gratis ist/);
+  a.document.querySelector("#anchor-phrase-search").value = "que significa";
+  a.execute("renderAnchorPhrases()");
+  const result = a.document.querySelector("#anchor-phrase-grid").innerHTML;
+  assert.match(result, /¿qué significa \+ palabra/);
+  assert.doesNotMatch(result, /¿cuánto cuesta/);
+  a.document.querySelector("#anchor-phrase-search").value = "nicht vorhanden 123";
+  a.execute("renderAnchorPhrases()");
+  assert.equal(a.document.querySelector("#anchor-phrase-empty").classList.contains("hidden"), false);
+  assert.equal(a.document.querySelector("#anchor-phrase-grid").innerHTML, "");
+  const page = readFileSync(`${__dirname}/index.html`, "utf8");
+  assert.match(page, /data-page="phrases"[^>]*>[\s\S]*?Anchor Phrases/);
+  assert.doesNotMatch(page, /Redemuster/);
+});
+
 test("imports future and pluscuamperfecto lesson headings into their themes", async () => {
   const a = app();
   await a.context.importWords({ name: "zukunft.md", text: async () => "# Futuro simple\nMañana hablaré con mi profesora." });

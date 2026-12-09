@@ -255,6 +255,7 @@ const conjugationSets = {
 
 const anchorPhrases = [
   {
+    category: "Gefühle & Reaktionen",
     pattern: "me pongo + adjetivo",
     translation: "Ich werde / bekomme ... (Zustandsänderung)",
     usage: "Ponerse + Adjektiv beschreibt oft, dass sich ein Gefühl oder Zustand entwickelt. Das Adjektiv richtet sich nach der Person: nervioso/nerviosa.",
@@ -262,6 +263,7 @@ const anchorPhrases = [
     replace: "Tausche das Adjektiv gegen ein passendes Gefühl oder einen Zustand aus: nervioso/a, feliz, triste, rojo/a, de buen humor."
   },
   {
+    category: "Gefühle & Reaktionen",
     pattern: "me da + sustantivo",
     translation: "Das macht mir ... / Ich bekomme ...",
     usage: "Ein häufiges Muster, um eine Reaktion oder ein Gefühl auszudrücken. Bei Singular steht da, bei Plural dan.",
@@ -269,6 +271,7 @@ const anchorPhrases = [
     replace: "Setze ein passendes Nomen ein: miedo, vergüenza, alegría, rabia. Auch: Me dan miedo las arañas."
   },
   {
+    category: "Gefühle & Reaktionen",
     pattern: "me encanta(n) + nombre / infinitivo",
     translation: "Ich liebe ... / Ich mache ... wahnsinnig gern",
     usage: "Wie bei gustar richtet sich encanta nach dem, was gefällt: encanta bei Singular oder Infinitiv; encantan bei Plural.",
@@ -276,6 +279,7 @@ const anchorPhrases = [
     replace: "Nach encanta kann ein Infinitiv oder ein Nomen im Singular stehen; bei mehreren Dingen verwendest du encantan."
   },
   {
+    category: "Gefühle & Reaktionen",
     pattern: "me cuesta(n) + infinitivo / nombre",
     translation: "Es fällt mir schwer ... / ... fällt mir schwer",
     usage: "Für etwas, das Mühe kostet. Mit Infinitiv steht cuesta; mit einem pluralischen Nomen cuestan.",
@@ -283,6 +287,7 @@ const anchorPhrases = [
     replace: "Tausche den Infinitiv oder das Nomen aus: me cuesta concentrarme; me cuestan los verbos irregulares."
   },
   {
+    category: "Alltag & Gewohnheiten",
     pattern: "suelo + infinitivo",
     translation: "Ich pflege / gewöhnlich ... zu tun",
     usage: "Soler + Infinitiv drückt eine wiederkehrende Gewohnheit aus. Soler wird konjugiert, das zweite Verb bleibt im Infinitiv.",
@@ -290,6 +295,7 @@ const anchorPhrases = [
     replace: "Konjugiere soler passend zur Person (suelo, sueles, suele, solemos, suelen) und ergänze eine Tätigkeit."
   },
   {
+    category: "Alltag & Gewohnheiten",
     pattern: "tener ganas de + infinitivo / nombre",
     translation: "Lust haben, ... zu tun / auf ...",
     usage: "Alltägliches Muster für Wunsch oder Lust. Nach de kann ein Infinitiv oder ein Nomen folgen.",
@@ -297,6 +303,7 @@ const anchorPhrases = [
     replace: "Ändere die Person bei tener: tengo, tienes, tiene, tenemos, tienen."
   },
   {
+    category: "Alltag & Gewohnheiten",
     pattern: "acabar de + infinitivo",
     translation: "gerade erst ... getan haben",
     usage: "Im Präsens: acabas de salir = du bist gerade erst gegangen. Acabar wird konjugiert, das Ereignis steht im Infinitiv.",
@@ -304,6 +311,7 @@ const anchorPhrases = [
     replace: "Konjugiere acabar und setze danach das Ereignis als Infinitiv: acabo de comer, acaba de llamar."
   },
   {
+    category: "Alltag & Gewohnheiten",
     pattern: "llevar + Zeitraum + gerundio",
     translation: "seit ... etwas tun / schon ... lang etwas tun",
     usage: "Betont, wie lange eine Handlung bis jetzt andauert. Das Gerundium bezeichnet die laufende Tätigkeit.",
@@ -311,6 +319,7 @@ const anchorPhrases = [
     replace: "Passe llevar an die Person an und tausche Zeitraum und Tätigkeit aus: llevo meses practicando."
   },
   {
+    category: "Alltag & Gewohnheiten",
     pattern: "se me da bien / mal + nombre / infinitivo",
     translation: "Ich kann ... gut / schlecht",
     usage: "Um auszudrücken, dass einem etwas leicht oder schwer fällt. Die Sache oder Tätigkeit folgt auf bien/mal.",
@@ -318,6 +327,7 @@ const anchorPhrases = [
     replace: "Bei einer Tätigkeit im Infinitiv oder einem Nomen im Singular: da; bei Plural: dan."
   },
   {
+    category: "Meinung & Gespräch",
     pattern: "me parece que + indicativo",
     translation: "Ich finde / glaube, dass ...",
     usage: "Eine sehr gebräuchliche Form, um eine Einschätzung oder Meinung einzuleiten. Danach folgt oft eine Aussage im Indicativo.",
@@ -325,6 +335,7 @@ const anchorPhrases = [
     replace: "Behalte me parece que bei und ersetze die Aussage dahinter durch deine Einschätzung."
   },
   {
+    category: "Gefühle & Reaktionen",
     pattern: "quedar(se) + adjetivo",
     translation: "bleiben / zurückbleiben oder werden ...",
     usage: "Quedarse + Adjektiv beschreibt häufig einen Zustand oder eine Reaktion als Ergebnis: quedarse sorprendido, tranquilo, solo.",
@@ -332,11 +343,164 @@ const anchorPhrases = [
     replace: "Konjugiere quedarse nach Person und Zeit; passe das Adjektiv an die Person an."
   },
   {
+    category: "Planen & Verabreden",
     pattern: "¿te parece si + presente?",
     translation: "Wie wäre es, wenn ...? / Wollen wir ...?",
     usage: "Eine natürliche, höfliche Alltagseinladung oder ein Vorschlag. Das Verb nach si steht hier typischerweise im Präsens.",
     examples: [["¿Te parece si tomamos un café?", "Wie wäre es, wenn wir einen Kaffee trinken?"], ["¿Les parece si empezamos?", "Wollen wir anfangen?"]],
     replace: "Passe das Pronomen an: te (du), le (usted), les (ustedes); setze dann einen gemeinsamen Vorschlag ein."
+  },
+  {
+    category: "Meinung & Gespräch",
+    pattern: "la verdad es que + Aussage",
+    translation: "Ehrlich gesagt ... / Die Wahrheit ist, dass ...",
+    usage: "Leitet eine ehrliche Einschätzung, Erklärung oder Antwort ein. In dieser Wendung wird que ohne Akzent geschrieben.",
+    examples: [["La verdad es que no tengo mucho tiempo hoy.", "Ehrlich gesagt habe ich heute nicht viel Zeit."], ["La verdad es que me gustó mucho Bogotá.", "Ehrlich gesagt hat mir Bogotá sehr gefallen."]],
+    replace: "Nach que ergänzt du deine eigene Aussage: la verdad es que estoy cansado; la verdad es que no sé."
+  },
+  {
+    category: "Meinung & Gespräch",
+    pattern: "depende de + nombre / infinitivo",
+    translation: "Das hängt von ... ab",
+    usage: "Damit machst du deutlich, dass die Antwort von einer Bedingung abhängt. Alleinstehend ist „depende“ ebenfalls eine vollständige Antwort.",
+    examples: [["Depende del precio.", "Das hängt vom Preis ab."], ["Depende de cómo esté el tráfico.", "Das hängt davon ab, wie der Verkehr ist."]],
+    replace: "Nach de folgt ein Nomen, ein Infinitiv oder ein indirekter Fragesatz: depende del tiempo; depende de cuándo llegues."
+  },
+  {
+    category: "Meinung & Gespräch",
+    pattern: "tiene sentido + infinitivo",
+    translation: "Es ergibt Sinn, ... zu ...",
+    usage: "Mit dieser Wendung beurteilst du eine Idee oder Handlung als sinnvoll. „Tiene sentido“ kann auch allein als Zustimmung stehen.",
+    examples: [["Tiene sentido reservar con tiempo.", "Es ist sinnvoll, rechtzeitig zu reservieren."], ["Sí, tiene sentido.", "Ja, das ergibt Sinn."]],
+    replace: "Ergänze nach tiene sentido einen Infinitiv: preguntar, esperar, comparar los precios."
+  },
+  {
+    category: "Meinung & Gespräch",
+    pattern: "no estoy seguro/a de + nombre / infinitivo",
+    translation: "Ich bin mir bei ... nicht sicher",
+    usage: "Drückt Unsicherheit aus. Das Adjektiv seguro/a richtet sich nach der sprechenden Person.",
+    examples: [["No estoy seguro del horario.", "Ich bin mir beim Fahrplan nicht sicher."], ["No estoy segura de poder ir.", "Ich bin mir nicht sicher, ob ich kommen kann."]],
+    replace: "Nach de kannst du einen passenden Begriff oder Infinitiv verwenden; mit einem ganzen Satz ist z. B. „no estoy seguro de si ...“ möglich."
+  },
+  {
+    category: "Verstehen & Nachfragen",
+    pattern: "¿qué significa + palabra / expresión?",
+    translation: "Was bedeutet ...?",
+    usage: "Frage nach der Bedeutung eines Wortes oder einer Wendung, wenn du etwas nicht kennst.",
+    examples: [["¿Qué significa esta palabra?", "Was bedeutet dieses Wort?"], ["¿Qué significa «quedar» aquí?", "Was bedeutet „quedar“ hier?"]],
+    replace: "Ersetze palabra oder expresión durch den Ausdruck, den du verstehen möchtest. Qué trägt im Fragesatz einen Akzent."
+  },
+  {
+    category: "Verstehen & Nachfragen",
+    pattern: "¿cómo se dice + palabra + en español?",
+    translation: "Wie sagt man ... auf Spanisch?",
+    usage: "Sehr nützlich, wenn dir ein Wort auf Spanisch fehlt. Mit „se dice“ fragst du allgemein nach der üblichen Formulierung.",
+    examples: [["¿Cómo se dice «Verspätung» en español?", "Wie sagt man „Verspätung“ auf Spanisch?"], ["¿Cómo se dice esto en español?", "Wie sagt man das auf Spanisch?"]],
+    replace: "Setze das gesuchte Wort oder esto ein. Du kannst español durch eine andere Sprache ersetzen."
+  },
+  {
+    category: "Verstehen & Nachfragen",
+    pattern: "¿me puede(s) repetir / explicar + algo?",
+    translation: "Kannst du / Können Sie mir ... wiederholen oder erklären?",
+    usage: "Höflich nach einer Wiederholung oder Erklärung fragen. In Kolumbien ist usted in vielen Alltagssituationen üblich.",
+    examples: [["¿Me puede repetir la dirección, por favor?", "Können Sie mir die Adresse bitte wiederholen?"], ["¿Me puedes explicar esta palabra?", "Kannst du mir dieses Wort erklären?"]],
+    replace: "Mit tú: puedes; mit usted: puede. Danach einen Infinitiv wie repetir oder explicar und das Gewünschte ergänzen."
+  },
+  {
+    category: "Verstehen & Nachfragen",
+    pattern: "¿quiere(s) decir que + Aussage?",
+    translation: "Meinst du / Meinen Sie, dass ...?",
+    usage: "Du überprüfst, ob du jemanden richtig verstanden hast, indem du die Aussage mit eigenen Worten wiederholst.",
+    examples: [["¿Quieres decir que el vuelo sale mañana?", "Meinst du, dass der Flug morgen abfliegt?"], ["¿Quiere decir que ya está cerrado?", "Meinen Sie, dass es schon geschlossen ist?"]],
+    replace: "Mit tú heißt es quieres; mit usted quiere. Nach que folgt die Aussage, die du überprüfen möchtest."
+  },
+  {
+    category: "Unterwegs & Einkaufen",
+    pattern: "¿me regala + nombre, por favor?",
+    translation: "Kann ich bitte ... bekommen?",
+    usage: "In Kolumbien eine verbreitete höfliche Bitte, etwa beim Bestellen. Gemeint ist normalerweise nicht, dass die Ware gratis ist.",
+    examples: [["¿Me regala un café, por favor?", "Kann ich bitte einen Kaffee bekommen?"], ["¿Me regala la cuenta, por favor?", "Kann ich bitte die Rechnung bekommen?"]],
+    replace: "Ersetze den Gegenstand oder die Bestellung: un café, una botella de agua, la cuenta. In anderen Regionen sind auch „¿me da ...?“ oder „¿me trae ...?“ üblich."
+  },
+  {
+    category: "Unterwegs & Einkaufen",
+    pattern: "¿cuánto cuesta(n) + nombre?",
+    translation: "Wie viel kostet / kosten ...?",
+    usage: "Für Preise von Waren oder Dienstleistungen. Cuesta steht bei Singular, cuestan bei Plural.",
+    examples: [["¿Cuánto cuesta este boleto?", "Wie viel kostet dieses Ticket?"], ["¿Cuánto cuestan estas gafas?", "Wie viel kostet diese Brille?"]],
+    replace: "Setze den gewünschten Gegenstand ein und passe cuesta/cuestan an seine grammatische Zahl an."
+  },
+  {
+    category: "Unterwegs & Einkaufen",
+    pattern: "¿dónde queda + lugar?",
+    translation: "Wo liegt / ist ...?",
+    usage: "Besonders in Lateinamerika eine natürliche Frage nach dem Standort eines Ortes.",
+    examples: [["¿Dónde queda la estación?", "Wo ist der Bahnhof?"], ["¿Dónde queda el baño?", "Wo ist die Toilette?"]],
+    replace: "Ersetze den Ort: el supermercado, el hotel, el aeropuerto. Bei mehreren Orten: ¿Dónde quedan ...?"
+  },
+  {
+    category: "Unterwegs & Einkaufen",
+    pattern: "¿puedo pagar con + medio de pago?",
+    translation: "Kann ich mit ... bezahlen?",
+    usage: "Frage vor dem Bezahlen, welche Zahlungsmittel akzeptiert werden.",
+    examples: [["¿Puedo pagar con tarjeta?", "Kann ich mit Karte bezahlen?"], ["¿Puedo pagar en efectivo?", "Kann ich bar bezahlen?"]],
+    replace: "Mit Zahlungsmitteln oft con: con tarjeta. Für Barzahlung ist en efectivo üblich."
+  },
+  {
+    category: "Unterwegs & Einkaufen",
+    pattern: "estoy buscando + nombre",
+    translation: "Ich suche ...",
+    usage: "Wenn du eine Person, einen Ort oder eine Sache suchst, etwa beim Einkaufen oder unterwegs.",
+    examples: [["Estoy buscando una farmacia.", "Ich suche eine Apotheke."], ["Estoy buscando la entrada.", "Ich suche den Eingang."]],
+    replace: "Ersetze das Gesuchte: un hotel, la estación, unas gafas. Bei bestimmten Personen steht häufig das persönliche a: busco a mi amiga."
+  },
+  {
+    category: "Planen & Verabreden",
+    pattern: "quedar en + lugar / a + hora",
+    translation: "sich an einem Ort / zu einer Uhrzeit verabreden",
+    usage: "Damit vereinbarst du einen Treffpunkt oder eine Uhrzeit. Je nach Region sind andere Verben wie encontrarse ebenfalls gebräuchlich.",
+    examples: [["Quedamos en la estación a las seis.", "Wir treffen uns um sechs am Bahnhof."], ["¿Quedamos mañana para tomar café?", "Treffen wir uns morgen auf einen Kaffee?"]],
+    replace: "Tausche Ort oder Uhrzeit aus: en el hotel, en el parque, a las ocho. Quedar wird nach Person und Zeit konjugiert."
+  },
+  {
+    category: "Planen & Verabreden",
+    pattern: "¿a qué hora + verbo?",
+    translation: "Um wie viel Uhr ...?",
+    usage: "Fragt nach einer konkreten Uhrzeit, etwa für einen Termin, eine Abfahrt oder eine Verabredung.",
+    examples: [["¿A qué hora sale el vuelo?", "Um wie viel Uhr fliegt der Flug ab?"], ["¿A qué hora nos vemos?", "Um wie viel Uhr sehen wir uns?"]],
+    replace: "Ergänze das passende konjugierte Verb und gegebenenfalls das Subjekt: empieza la reunión, abre el restaurante."
+  },
+  {
+    category: "Planen & Verabreden",
+    pattern: "¿te / le viene bien + momento?",
+    translation: "Passt dir / Ihnen ...?",
+    usage: "Frage höflich, ob ein vorgeschlagener Zeitpunkt für die andere Person passt.",
+    examples: [["¿Te viene bien mañana?", "Passt dir morgen?"], ["¿Le viene bien a las tres?", "Passt es Ihnen um drei?"]],
+    replace: "Mit tú verwendest du te, mit usted le; danach den vorgeschlagenen Zeitpunkt einsetzen."
+  },
+  {
+    category: "Alltag & Gewohnheiten",
+    pattern: "se me olvidó + nombre / infinitivo",
+    translation: "Ich habe ... vergessen",
+    usage: "Alltägliche Wendung, um auszudrücken, dass dir etwas entfallen ist. Bei pluralischem Subjekt steht olvidaron.",
+    examples: [["Se me olvidó la llave.", "Ich habe den Schlüssel vergessen."], ["Se me olvidó llamar al hotel.", "Ich habe vergessen, das Hotel anzurufen."]],
+    replace: "Tausche die vergessene Sache oder Handlung aus: se me olvidaron las llaves; se me olvidó reservar."
+  },
+  {
+    category: "Alltag & Gewohnheiten",
+    pattern: "tengo que + infinitivo",
+    translation: "Ich muss ...",
+    usage: "Für eine Verpflichtung oder Notwendigkeit im Alltag. Tener wird nach der Person konjugiert.",
+    examples: [["Tengo que enviar un correo.", "Ich muss eine E-Mail schicken."], ["Tenemos que salir temprano.", "Wir müssen früh los."]],
+    replace: "Setze die notwendige Handlung als Infinitiv ein: trabajar, llamar, comprar. Für tú: tienes que."
+  },
+  {
+    category: "Alltag & Gewohnheiten",
+    pattern: "me toca + infinitivo",
+    translation: "Ich muss ... / Ich bin dran, ... zu tun",
+    usage: "Umgangssprachlich für eine Aufgabe, die einem zufällt oder die man erledigen muss; die genaue Bedeutung hängt vom Kontext ab.",
+    examples: [["Hoy me toca trabajar hasta tarde.", "Heute muss ich bis spät arbeiten."], ["Nos toca cocinar esta noche.", "Heute Abend sind wir mit Kochen dran."]],
+    replace: "Ergänze die Aufgabe im Infinitiv. Das Pronomen zeigt, wen es betrifft: me, te, le, nos, les."
   }
 ];
 
@@ -688,7 +852,7 @@ function showToast(message) {
 function navigate(page) {
   document.querySelectorAll(".page").forEach((section) => section.classList.toggle("active", section.id === `page-${page}`));
   document.querySelectorAll(".nav-link").forEach((link) => link.classList.toggle("active", link.dataset.page === page));
-  document.querySelector("#page-label").textContent = ({ home: "ÜBERSICHT", vocab: "WORTSCHATZ", grammar: "GRAMMATIK", phrases: "REDE-MUSTER" })[page] || "ÜBERSICHT";
+  document.querySelector("#page-label").textContent = ({ home: "ÜBERSICHT", vocab: "WORTSCHATZ", grammar: "GRAMMATIK", phrases: "ANCHOR PHRASES" })[page] || "ÜBERSICHT";
   if (page === "vocab") renderVocabulary();
   if (page === "grammar") renderGrammar();
   if (page === "phrases") renderAnchorPhrases();
@@ -868,20 +1032,24 @@ function renderTenseCourseNotes(lines = []) {
 }
 
 function renderAnchorPhrases() {
-  const query = document.querySelector("#anchor-phrase-search").value.trim().toLocaleLowerCase("de");
+  const query = normalizedText(document.querySelector("#anchor-phrase-search").value.trim());
   const matches = anchorPhrases.filter((phrase) => {
-    const text = `${phrase.pattern} ${phrase.translation} ${phrase.usage} ${phrase.replace} ${phrase.examples.flat().join(" ")}`;
-    return text.toLocaleLowerCase("de").includes(query);
+    const text = `${phrase.category} ${phrase.pattern} ${phrase.translation} ${phrase.usage} ${phrase.replace} ${phrase.examples.flat().join(" ")}`;
+    return normalizedText(text).includes(query);
   });
-  document.querySelector("#anchor-phrase-grid").innerHTML = matches.map((phrase, index) => `
+  const categories = [...new Set(anchorPhrases.map((phrase) => phrase.category))].sort((a, b) => a.localeCompare(b, "de"));
+  document.querySelector("#anchor-phrase-grid").innerHTML = categories.map((category) => {
+    const phrases = matches.filter((phrase) => phrase.category === category);
+    if (!phrases.length) return "";
+    return `<section class="anchor-phrase-group"><h2>${escapeHTML(category)}</h2><div class="anchor-phrase-grid">${phrases.map((phrase) => `
     <article class="anchor-phrase-card">
-      <div class="anchor-phrase-number">${String(index + 1).padStart(2, "0")}</div>
-      <h2>${escapeHTML(phrase.pattern)}</h2>
+      <h3>${escapeHTML(phrase.pattern)}</h3>
       <p class="anchor-phrase-translation">${escapeHTML(phrase.translation)}</p>
       <p>${escapeHTML(phrase.usage)}</p>
       <div class="anchor-phrase-examples">${phrase.examples.map(([example, translation]) => `<div class="grammar-example"><strong>${escapeHTML(example)}</strong><span>${escapeHTML(translation)}</span></div>`).join("")}</div>
       <div class="anchor-phrase-tip"><b>Zum Austauschen</b><p>${escapeHTML(phrase.replace)}</p></div>
-    </article>`).join("");
+    </article>`).join("")}</div></section>`;
+  }).join("");
   document.querySelector("#anchor-phrase-empty").classList.toggle("hidden", matches.length > 0);
 }
 

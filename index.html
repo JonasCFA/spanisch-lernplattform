@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#f6f5f0">
     <title>Claro — Vom Verstehen zum Sprechen</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="styles.css?v=grammatik-20261209-1">
+    <link rel="stylesheet" href="styles.css?v=anchor-20261209-2">
   </head>
   <body>
     <div class="app-shell">
@@ -20,7 +20,7 @@
           <button class="nav-link active" data-page="home"><span class="nav-icon">⌂</span>Übersicht</button>
           <button class="nav-link" data-page="vocab"><span class="nav-icon">▤</span>Wortschatz <span class="nav-count" id="due-count">0</span></button>
           <button class="nav-link" data-page="grammar"><span class="nav-icon">⌘</span>Grammatik</button>
-          <button class="nav-link" data-page="phrases"><span class="nav-icon">❝</span>Redemuster</button>
+          <button class="nav-link" data-page="phrases"><span class="nav-icon">❝</span>Anchor Phrases</button>
         </nav>
         <div class="sidebar-bottom">
           <div class="level-card">
@@ -91,9 +91,9 @@
             </button>
             <button class="path-card" data-page="phrases">
               <span class="path-icon path-icon-lavender">¡</span><span class="path-arrow">↗</span>
-              <span class="path-tag">NATÜRLICH SPRECHEN</span><strong>Redemuster</strong>
+              <span class="path-tag">NATÜRLICH SPRECHEN</span><strong>Anchor Phrases</strong>
               <span class="path-desc">Wiederverwendbare Mini-Sätze und typische Wendungen aus dem gesprochenen Spanisch.</span>
-              <span class="path-link">Zu den Redemustern <b>→</b></span>
+              <span class="path-link">Zu den Anchor Phrases <b>→</b></span>
             </button>
           </div>
           <footer class="research-note"><span>✦</span><p><b>Warum aktives Abrufen?</b> Verteilter Abruf mit Feedback unterstützt langfristiges Behalten. Die gewählten Stufen sind ein praktischer Startplan, keine wissenschaftlich als optimal belegten Einzelabstände. <a href="https://doi.org/10.1177/13621688211053525" target="_blank" rel="noopener noreferrer">Studie zu Fremdsprachenvokabeln ↗</a></p><button data-page="vocab">Zum Wortschatz <span>→</span></button></footer>
@@ -151,16 +151,16 @@
 
         <section class="page" id="page-phrases">
           <div class="page-title-row">
-            <div><p class="eyebrow">SPRACHLICHE BAUSTEINE FÜR DEN ALLTAG</p><h1>Redemuster mit <em>Wiedererkennung.</em></h1><p class="intro">Keine Einzelwörter und keine Grammatik-Kapitel: Lerne natürliche Mini-Sätze als Muster, verstehe, was du austauschen kannst, und baue eigene Aussagen.</p></div>
+            <div><p class="eyebrow">SPRACHLICHE BAUSTEINE FÜR DEN ALLTAG</p><h1>Anchor <em>Phrases.</em></h1><p class="intro">Keine Einzelwörter und keine Grammatik-Kapitel: Lerne natürliche Mini-Sätze als Muster, verstehe, was du austauschen kannst, und baue eigene Aussagen.</p></div>
           </div>
-          <div class="grammar-tools"><label class="search-box grammar-search"><span>⌕</span><input id="anchor-phrase-search" type="search" placeholder="Redemuster oder Bedeutung suchen…"></label></div>
+          <div class="grammar-tools"><label class="search-box grammar-search"><span>⌕</span><input id="anchor-phrase-search" type="search" aria-label="Anchor Phrases durchsuchen" placeholder="Anchor Phrase oder Bedeutung suchen…"></label></div>
           <div class="anchor-phrase-intro"><b>So verwendest du die Muster</b><span>Lies das Muster laut, achte auf den austauschbaren Teil und bilde danach einen eigenen Satz. Beispiele zeigen natürliche Verwendung; nicht jedes Wort lässt sich in jeder Wendung beliebig ersetzen.</span></div>
-          <div class="anchor-phrase-grid" id="anchor-phrase-grid"></div>
-          <div class="empty-state hidden" id="anchor-phrase-empty"><div>⌕</div><h3>Kein Redemuster gefunden.</h3><p>Versuche ein anderes Wort oder eine andere Bedeutung.</p></div>
+          <div id="anchor-phrase-grid"></div>
+          <div class="empty-state hidden" id="anchor-phrase-empty"><div>⌕</div><h3>Keine Anchor Phrase gefunden.</h3><p>Versuche ein anderes Wort oder eine andere Bedeutung.</p></div>
         </section>
       </main>
     </div>
     <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
-    <script src="app.js?v=grammatik-20261209-1"></script>
+    <script src="app.js?v=anchor-20261209-2"></script>
   </body>
 </html>
