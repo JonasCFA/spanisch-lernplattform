@@ -299,6 +299,58 @@ test("groups regular and irregular present-tense forms in one overview", () => {
   assert.doesNotMatch(html, /Regelmäßige Verben auf -ar, -er und -ir/);
 });
 
+test("shows all future forms with golden rules, formulas, and conjugation tables", () => {
+  const a = app();
+  a.execute("renderGrammar()");
+  const html = a.document.querySelector("#grammar-grid").innerHTML;
+  for (const phrase of [
+    "Zukunft: ir a + Infinitiv", "Futuro simple", "Presente con valor futuro", "Futuro compuesto",
+    "Regla de oro", "Formel · Bildung", "voy a estudiar", "hablaré", "habré reservado",
+    "hablaron", "hablarás", "hablaremos", "habrán"
+  ]) assert.ok(html.includes(phrase), phrase);
+  assert.match(html, /Regelmäßige Konjugation/);
+  assert.match(html, /Wichtige unregelmäßige Stämme/);
+  assert.match(html, /haber im Futuro simple/);
+});
+
+test("imports lesson 5 future forms into the matching form cards", async () => {
+  const a = app();
+  const parsedOverview = a.execute(`parseNotes("# Futuros más usados en Colombia\\n## Tipos de futuro\\n## Presente con valor futuro\\nMañana entreno.")`);
+  assert.deepEqual(Array.from(parsedOverview.notes, (note) => note.topicId), ["futuro-perifrastico", "presente-futuro"]);
+  assert.equal(parsedOverview.unassigned.length, 0);
+  const text = readFileSync(`${__dirname}/../clase5-clase6-import.txt`, "utf8");
+  await a.context.importWords({ name: "clase5-clase6.txt", text: async () => text });
+  assert.equal(a.execute("state.words.filter(word => word.source === 'canvas').length"), 13);
+  assert.equal(a.execute("state.importReports[0].unassigned.length"), 0);
+  assert.ok(a.execute("state.grammarNotes.some(note => note.topicId === 'futuro-perifrastico')"));
+  assert.ok(a.execute("state.grammarNotes.some(note => note.topicId === 'futuro-simple')"));
+  assert.ok(a.execute("state.grammarNotes.some(note => note.topicId === 'presente-futuro')"));
+  assert.ok(a.execute("state.grammarNotes.some(note => note.topicId === 'futuro-compuesto')"));
+  const html = a.document.querySelector("#grammar-grid").innerHTML;
+  assert.match(html, /Mañana yo voy a visitar el barrio Laureles/);
+  assert.match(html, /En marzo viajo a Bogotá/);
+  assert.match(html, /Yo enviaré el informe mañana/);
+  assert.match(html, /Para el viernes yo habré terminado el proyecto/);
+  assert.doesNotMatch(html, /Deine Unterrichtsnotizen ansehen/);
+  assert.doesNotMatch(html, /class="imported-note"/);
+});
+
+test("keeps reusable native-like expression patterns separate from grammar and vocabulary", () => {
+  const a = app();
+  a.execute("renderAnchorPhrases()");
+  let html = a.document.querySelector("#anchor-phrase-grid").innerHTML;
+  assert.match(html, /me pongo \+ adjetivo/);
+  assert.match(html, /nervioso antes de hablar/);
+  assert.match(html, /Tausche das Adjektiv gegen ein passendes Gefühl/);
+  assert.match(html, /me da \+ sustantivo/);
+  assert.match(html, /se me da bien/);
+  a.document.querySelector("#anchor-phrase-search").value = "Angst";
+  a.execute("renderAnchorPhrases()");
+  html = a.document.querySelector("#anchor-phrase-grid").innerHTML;
+  assert.match(html, /Me da miedo volar/);
+  assert.doesNotMatch(html, /acabo de \+ infinitivo/);
+});
+
 test("imports future and pluscuamperfecto lesson headings into their themes", async () => {
   const a = app();
   await a.context.importWords({ name: "zukunft.md", text: async () => "# Futuro simple\nMañana hablaré con mi profesora." });

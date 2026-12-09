@@ -195,7 +195,7 @@ const conjugationSets = {
   futuroSimple: {
     id: "futuro-simple",
     title: "Futuro simple",
-    usage: "Für Vorhersagen, Vermutungen und eher neutrale oder formellere Zukunftsaussagen. Im Gespräch ist ir a + Infinitiv ebenfalls sehr üblich.",
+    usage: "Für Vorhersagen, Vermutungen über die Gegenwart (¿Qué hora será?), Versprechen oder formelle Zusagen und Anordnungen. Im Gespräch ist ir a + Infinitiv ebenfalls sehr üblich.",
     formation: "Die Endungen kommen an den ganzen Infinitiv: -é, -ás, -á, -emos, -án. Sie sind für -ar, -er und -ir gleich.",
     tables: [{
       title: "Regelmäßige Konjugation",
@@ -216,8 +216,129 @@ const conjugationSets = {
     }],
     example: "Creo que mañana lloverá.",
     translation: "Ich glaube, dass es morgen regnen wird."
+  },
+  presenteFuturo: {
+    id: "presente-futuro",
+    title: "Presente con valor futuro",
+    usage: "Für feststehende Termine und vereinbarte Abläufe; im Alltag, etwa in Chats, sehr natürlich.",
+    formation: "Präsens des Vollverbs + zukünftige Zeitangabe. Das Verb wird normal nach -ar, -er oder -ir konjugiert; der Zeitbezug macht klar, dass es um die Zukunft geht.",
+    tables: [{
+      title: "Regelmäßige Konjugation im Präsens",
+      headers: ["Person", "-ar · hablar", "-er · comer", "-ir · vivir"],
+      rows: [
+        ["yo", "hablo", "como", "vivo"], ["tú", "hablas", "comes", "vives"],
+        ["él / ella / usted", "habla", "come", "vive"], ["nosotros/as", "hablamos", "comemos", "vivimos"],
+        ["ellos / ustedes", "hablan", "comen", "viven"]
+      ]
+    }],
+    example: "En marzo viajo a Bogotá.",
+    translation: "Im März fliege/reise ich nach Bogotá (der Termin steht fest)."
+  },
+  futuroCompuesto: {
+    id: "futuro-compuesto",
+    title: "Futuro compuesto",
+    usage: "Für eine Handlung, die vor einem bestimmten zukünftigen Zeitpunkt oder Ereignis abgeschlossen sein wird.",
+    formation: "haber im Futuro simple + unveränderliches Partizip: -ar → -ado; -er/-ir → -ido. Unregelmäßige Partizipien bleiben unregelmäßig, z. B. hacer → hecho.",
+    tables: [{
+      title: "haber im Futuro simple",
+      headers: ["Person", "haber", "Beispiel mit reservar"],
+      rows: [
+        ["yo", "habré", "habré reservado"], ["tú", "habrás", "habrás reservado"],
+        ["él / ella / usted", "habrá", "habrá reservado"], ["nosotros/as", "habremos", "habremos reservado"],
+        ["ellos / ustedes", "habrán", "habrán reservado"]
+      ]
+    }],
+    example: "Para abril habré reservado el vuelo.",
+    translation: "Bis April werde ich den Flug gebucht haben."
   }
 };
+
+const anchorPhrases = [
+  {
+    pattern: "me pongo + adjetivo",
+    translation: "Ich werde / bekomme ... (Zustandsänderung)",
+    usage: "Ponerse + Adjektiv beschreibt oft, dass sich ein Gefühl oder Zustand entwickelt. Das Adjektiv richtet sich nach der Person: nervioso/nerviosa.",
+    examples: [["Me pongo nervioso antes de hablar en público.", "Ich werde nervös, bevor ich vor Leuten spreche."], ["Me pongo feliz cuando escucho esa canción.", "Ich werde glücklich, wenn ich dieses Lied höre."]],
+    replace: "Tausche das Adjektiv gegen ein passendes Gefühl oder einen Zustand aus: nervioso/a, feliz, triste, rojo/a, de buen humor."
+  },
+  {
+    pattern: "me da + sustantivo",
+    translation: "Das macht mir ... / Ich bekomme ...",
+    usage: "Ein häufiges Muster, um eine Reaktion oder ein Gefühl auszudrücken. Bei Singular steht da, bei Plural dan.",
+    examples: [["Me da miedo volar.", "Fliegen macht mir Angst."], ["Me da vergüenza equivocarme.", "Es ist mir peinlich, mich zu irren."]],
+    replace: "Setze ein passendes Nomen ein: miedo, vergüenza, alegría, rabia. Auch: Me dan miedo las arañas."
+  },
+  {
+    pattern: "me encanta(n) + nombre / infinitivo",
+    translation: "Ich liebe ... / Ich mache ... wahnsinnig gern",
+    usage: "Wie bei gustar richtet sich encanta nach dem, was gefällt: encanta bei Singular oder Infinitiv; encantan bei Plural.",
+    examples: [["Me encanta cocinar.", "Ich koche wahnsinnig gern."], ["Me encantan los días de sol.", "Ich liebe sonnige Tage."]],
+    replace: "Nach encanta kann ein Infinitiv oder ein Nomen im Singular stehen; bei mehreren Dingen verwendest du encantan."
+  },
+  {
+    pattern: "me cuesta(n) + infinitivo / nombre",
+    translation: "Es fällt mir schwer ... / ... fällt mir schwer",
+    usage: "Für etwas, das Mühe kostet. Mit Infinitiv steht cuesta; mit einem pluralischen Nomen cuestan.",
+    examples: [["Me cuesta hablar español con fluidez.", "Es fällt mir schwer, flüssig Spanisch zu sprechen."], ["Me cuestan las palabras nuevas.", "Neue Wörter fallen mir schwer."]],
+    replace: "Tausche den Infinitiv oder das Nomen aus: me cuesta concentrarme; me cuestan los verbos irregulares."
+  },
+  {
+    pattern: "suelo + infinitivo",
+    translation: "Ich pflege / gewöhnlich ... zu tun",
+    usage: "Soler + Infinitiv drückt eine wiederkehrende Gewohnheit aus. Soler wird konjugiert, das zweite Verb bleibt im Infinitiv.",
+    examples: [["Suelo escuchar pódcast en español.", "Ich höre gewöhnlich Podcasts auf Spanisch."], ["Los fines de semana solemos cocinar juntos.", "Am Wochenende kochen wir gewöhnlich zusammen."]],
+    replace: "Konjugiere soler passend zur Person (suelo, sueles, suele, solemos, suelen) und ergänze eine Tätigkeit."
+  },
+  {
+    pattern: "tener ganas de + infinitivo / nombre",
+    translation: "Lust haben, ... zu tun / auf ...",
+    usage: "Alltägliches Muster für Wunsch oder Lust. Nach de kann ein Infinitiv oder ein Nomen folgen.",
+    examples: [["Tengo ganas de viajar a Colombia.", "Ich habe Lust, nach Kolumbien zu reisen."], ["¿Tienes ganas de un café?", "Hast du Lust auf einen Kaffee?"]],
+    replace: "Ändere die Person bei tener: tengo, tienes, tiene, tenemos, tienen."
+  },
+  {
+    pattern: "acabar de + infinitivo",
+    translation: "gerade erst ... getan haben",
+    usage: "Im Präsens: acabas de salir = du bist gerade erst gegangen. Acabar wird konjugiert, das Ereignis steht im Infinitiv.",
+    examples: [["Acabo de terminar la clase.", "Ich habe gerade den Unterricht beendet."], ["Acabamos de llegar a casa.", "Wir sind gerade zu Hause angekommen."]],
+    replace: "Konjugiere acabar und setze danach das Ereignis als Infinitiv: acabo de comer, acaba de llamar."
+  },
+  {
+    pattern: "llevar + Zeitraum + gerundio",
+    translation: "seit ... etwas tun / schon ... lang etwas tun",
+    usage: "Betont, wie lange eine Handlung bis jetzt andauert. Das Gerundium bezeichnet die laufende Tätigkeit.",
+    examples: [["Llevo dos años estudiando español.", "Ich lerne schon seit zwei Jahren Spanisch."], ["Llevamos una hora esperando.", "Wir warten schon seit einer Stunde."]],
+    replace: "Passe llevar an die Person an und tausche Zeitraum und Tätigkeit aus: llevo meses practicando."
+  },
+  {
+    pattern: "se me da bien / mal + nombre / infinitivo",
+    translation: "Ich kann ... gut / schlecht",
+    usage: "Um auszudrücken, dass einem etwas leicht oder schwer fällt. Die Sache oder Tätigkeit folgt auf bien/mal.",
+    examples: [["Se me da bien cocinar.", "Ich kann gut kochen."], ["Se me dan bien los idiomas.", "Sprachen liegen mir."], ["Se me da mal bailar.", "Ich kann schlecht tanzen."]],
+    replace: "Bei einer Tätigkeit im Infinitiv oder einem Nomen im Singular: da; bei Plural: dan."
+  },
+  {
+    pattern: "me parece que + indicativo",
+    translation: "Ich finde / glaube, dass ...",
+    usage: "Eine sehr gebräuchliche Form, um eine Einschätzung oder Meinung einzuleiten. Danach folgt oft eine Aussage im Indicativo.",
+    examples: [["Me parece que esta ciudad es preciosa.", "Ich finde, dass diese Stadt wunderschön ist."], ["Me parece que tenemos tiempo.", "Ich glaube, wir haben Zeit."]],
+    replace: "Behalte me parece que bei und ersetze die Aussage dahinter durch deine Einschätzung."
+  },
+  {
+    pattern: "quedar(se) + adjetivo",
+    translation: "bleiben / zurückbleiben oder werden ...",
+    usage: "Quedarse + Adjektiv beschreibt häufig einen Zustand oder eine Reaktion als Ergebnis: quedarse sorprendido, tranquilo, solo.",
+    examples: [["Me quedé sorprendido con la noticia.", "Ich war von der Nachricht überrascht."], ["Quédate tranquilo; todo está bien.", "Bleib ruhig; alles ist in Ordnung."]],
+    replace: "Konjugiere quedarse nach Person und Zeit; passe das Adjektiv an die Person an."
+  },
+  {
+    pattern: "¿te parece si + presente?",
+    translation: "Wie wäre es, wenn ...? / Wollen wir ...?",
+    usage: "Eine natürliche, höfliche Alltagseinladung oder ein Vorschlag. Das Verb nach si steht hier typischerweise im Präsens.",
+    examples: [["¿Te parece si tomamos un café?", "Wie wäre es, wenn wir einen Kaffee trinken?"], ["¿Les parece si empezamos?", "Wollen wir anfangen?"]],
+    replace: "Passe das Pronomen an: te (du), le (usted), les (ustedes); setze dann einen gemeinsamen Vorschlag ein."
+  }
+];
 
 const grammarTopics = [
   {
@@ -313,6 +434,22 @@ const grammarTopics = [
     rule: "Die Endungen kommen an den ganzen Infinitiv. Bei wichtigen Verben verändert sich der Stamm.",
     examples: [["Creo que mañana <u>lloverá</u>.", "Ich glaube, dass es morgen regnen wird."]],
     tip: "Im Gespräch ist ir a + Infinitiv oft ebenfalls passend; die Wahl hängt von Perspektive und Kontext ab."
+  },
+  {
+    id: "presente-futuro", number: "05", title: "Presente con valor futuro", category: "tenses",
+    group: "futuro", forms: [conjugationSets.presenteFuturo],
+    subtitle: "Präsens für feststehende Termine und vereinbarte Abläufe.",
+    rule: "Regla de oro: Präsens + eine klare zukünftige Zeitangabe. Besonders natürlich, wenn ein Termin oder Ablauf bereits feststeht.",
+    examples: [["En marzo <u>viajo</u> a Bogotá.", "Im März fliege/reise ich nach Bogotá (steht fest)."], ["El viernes <u>juega</u> Schalke.", "Am Freitag spielt Schalke."]],
+    tip: "Das Verb bleibt im Präsens; die zukünftige Zeitangabe und der Kontext zeigen den Bezug. Nicht jeder Zukunftssatz braucht ir a oder Futuro simple."
+  },
+  {
+    id: "futuro-compuesto", number: "06", title: "Futuro compuesto", category: "tenses",
+    group: "futuro", forms: [conjugationSets.futuroCompuesto],
+    subtitle: "Bis zu einem zukünftigen Zeitpunkt bereits abgeschlossen.",
+    rule: "Regla de oro: haber im Futuro simple + Partizip. Die Handlung ist vor einem späteren Zeitpunkt oder Ereignis abgeschlossen.",
+    examples: [["Para abril <u>habré reservado</u> el vuelo.", "Bis April werde ich den Flug gebucht haben."], ["Cuando llegues, <u>habré salido</u>.", "Wenn du ankommst, werde ich schon gegangen sein."]],
+    tip: "Typische Zeitbezüge: para el viernes, para entonces, antes de marzo, cuando llegues. Das Partizip verändert sich nicht nach Person oder Geschlecht."
   },
   {
     id: "subjuntivo", number: "02", title: "Subjuntivo: Wunsch, Zweifel & Wertung", category: "complex",
@@ -551,9 +688,10 @@ function showToast(message) {
 function navigate(page) {
   document.querySelectorAll(".page").forEach((section) => section.classList.toggle("active", section.id === `page-${page}`));
   document.querySelectorAll(".nav-link").forEach((link) => link.classList.toggle("active", link.dataset.page === page));
-  document.querySelector("#page-label").textContent = ({ home: "ÜBERSICHT", vocab: "WORTSCHATZ", grammar: "GRAMMATIK" })[page] || "ÜBERSICHT";
+  document.querySelector("#page-label").textContent = ({ home: "ÜBERSICHT", vocab: "WORTSCHATZ", grammar: "GRAMMATIK", phrases: "REDE-MUSTER" })[page] || "ÜBERSICHT";
   if (page === "vocab") renderVocabulary();
   if (page === "grammar") renderGrammar();
+  if (page === "phrases") renderAnchorPhrases();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -646,8 +784,8 @@ function renderTenseForm(form, open = false) {
   return `<details class="tense-form"${open ? " open" : ""}>
     <summary><span>${escapeHTML(form.title)}</span><small>${escapeHTML(form.usage)}</small><span class="grammar-chevron">⌄</span></summary>
     <div class="tense-form-body">
-      <p><b>Wann und warum?</b> ${escapeHTML(form.usage)}</p>
-      <p><b>Bildung:</b> ${escapeHTML(form.formation)}</p>
+      <p><b>Regla de oro · Wann und warum?</b> ${escapeHTML(form.usage)}</p>
+      <p><b>Formel · Bildung:</b> ${escapeHTML(form.formation)}</p>
       ${form.tables.map(renderConjugationTable).join("")}
       ${renderTenseCourseNotes(form.courseNotes)}
       <div class="grammar-example"><strong>${escapeHTML(form.example)}</strong><span>${escapeHTML(form.translation)}</span></div>
@@ -658,6 +796,7 @@ function renderTenseForm(form, open = false) {
 function tenseNoteSection(line) {
   const text = normalizedText(line).replace(/^[#*\s]+|[:.]+$/g, "").trim();
   if (/vergleich der vergange|pasados mas comunes|past tenses/.test(text)) return "overview";
+  if (/futuros mas usados|tipos de futuro|vergleich der zukunftsformen/.test(text)) return "future-overview";
   if (/pluscuamperfecto/.test(text)) return "pluscuamperfecto";
   if (/pasado continuo|pasado progresivo|continuo progresivo|gerundio|gerundium|estar.*imperfecto|imperfecto.*estar/.test(text)) return "continuo";
   if (/pasado perfecto|perfecto compuesto|preterito perfecto|haber im prasens|bildung mit haber|unregelmassige partizipien|übungen mit losungen/.test(text)) return "perfecto";
@@ -666,8 +805,10 @@ function tenseNoteSection(line) {
   if (/^vergangenheit$/.test(text)) return "indefinido";
   if (/^gegenwart und gewohnheit$/.test(text)) return "presente";
   if (/^zukunft$/.test(text)) return "futuro-perifrastico";
+  if (/presente con valor futuro|pr[aä]sens mit zukunftsbedeutung/.test(text)) return "presente-futuro";
+  if (/futuro compuesto|futuro perfecto|futuro anterior/.test(text)) return "futuro-compuesto";
   if (/futuro simple/.test(text)) return "futuro-simple";
-  if (/futuro perifrastico|ir a \+ infinitivo/.test(text)) return "futuro-perifrastico";
+  if (/perifrastico|futuro cercano|ir a \+ infinitivo/.test(text)) return "futuro-perifrastico";
   return null;
 }
 
@@ -681,17 +822,20 @@ function tenseMarkerSection(line, currentSection) {
 }
 
 function getTenseCourseNotes() {
-  const integratedTopicIds = new Set(["marcadores-tiempo", "pasados", "perfecto", "pasado-pluscuamperfecto", "presente", "regelmaessige-verben", "futuro-simple", "futuro-perifrastico"]);
+  const integratedTopicIds = new Set(["marcadores-tiempo", "pasados", "perfecto", "pasado-pluscuamperfecto", "presente", "regelmaessige-verben", "futuro-simple", "futuro-perifrastico", "presente-futuro", "futuro-compuesto"]);
   const defaultSection = {
     perfecto: "perfecto",
     "pasado-pluscuamperfecto": "pluscuamperfecto",
     presente: "presente",
     "regelmaessige-verben": "presente",
     "futuro-simple": "futuro-simple",
-    "futuro-perifrastico": "futuro-perifrastico"
+    "futuro-perifrastico": "futuro-perifrastico",
+    "presente-futuro": "presente-futuro",
+    "futuro-compuesto": "futuro-compuesto"
   };
   const sections = new Map();
   const overview = [];
+  const futureOverview = [];
   const seen = new Set();
   for (const note of state.grammarNotes.filter(({ topicId }) => integratedTopicIds.has(topicId))) {
     let currentSection = defaultSection[note.topicId] || null;
@@ -710,16 +854,35 @@ function getTenseCourseNotes() {
       if (seen.has(key)) continue;
       seen.add(key);
       if (section === "overview") overview.push(line);
+      else if (section === "future-overview") futureOverview.push(line);
       else sections.set(section, [...(sections.get(section) || []), line]);
     }
   }
-  return { sections, overview };
+  return { sections, overview, futureOverview };
 }
 
 function renderTenseCourseNotes(lines = []) {
   return lines.length
     ? `<div class="tense-course-notes"><h5>Aus deinen Unterrichtsstunden</h5>${renderGrammarText(lines)}</div>`
     : "";
+}
+
+function renderAnchorPhrases() {
+  const query = document.querySelector("#anchor-phrase-search").value.trim().toLocaleLowerCase("de");
+  const matches = anchorPhrases.filter((phrase) => {
+    const text = `${phrase.pattern} ${phrase.translation} ${phrase.usage} ${phrase.replace} ${phrase.examples.flat().join(" ")}`;
+    return text.toLocaleLowerCase("de").includes(query);
+  });
+  document.querySelector("#anchor-phrase-grid").innerHTML = matches.map((phrase, index) => `
+    <article class="anchor-phrase-card">
+      <div class="anchor-phrase-number">${String(index + 1).padStart(2, "0")}</div>
+      <h2>${escapeHTML(phrase.pattern)}</h2>
+      <p class="anchor-phrase-translation">${escapeHTML(phrase.translation)}</p>
+      <p>${escapeHTML(phrase.usage)}</p>
+      <div class="anchor-phrase-examples">${phrase.examples.map(([example, translation]) => `<div class="grammar-example"><strong>${escapeHTML(example)}</strong><span>${escapeHTML(translation)}</span></div>`).join("")}</div>
+      <div class="anchor-phrase-tip"><b>Zum Austauschen</b><p>${escapeHTML(phrase.replace)}</p></div>
+    </article>`).join("");
+  document.querySelector("#anchor-phrase-empty").classList.toggle("hidden", matches.length > 0);
 }
 
 function renderGrammar() {
@@ -756,7 +919,8 @@ function renderGrammar() {
           ${topic.guidance ? `<div class="grammar-guidance"><b>Regionale Einordnung</b><p>${escapeHTML(topic.guidance)}</p></div>` : ""}
           ${topic.roadmap ? `<div class="grammar-roadmap"><b>Reihenfolge zum Nachholen</b><p>${escapeHTML(topic.roadmap)}</p></div>` : ""}
           ${topic.id === "pasados" ? renderTenseCourseNotes(tenseNotes.overview) : ""}
-          ${["marcadores-tiempo", "pasados", "perfecto", "pasado-pluscuamperfecto", "presente", "regelmaessige-verben", "futuro-simple", "futuro-perifrastico"].includes(topic.id) ? "" : renderGrammarNotes(topic.id)}
+          ${topic.id === "futuro-perifrastico" ? renderTenseCourseNotes(tenseNotes.futureOverview) : ""}
+          ${["marcadores-tiempo", "pasados", "perfecto", "pasado-pluscuamperfecto", "presente", "regelmaessige-verben", "futuro-simple", "futuro-perifrastico", "presente-futuro", "futuro-compuesto"].includes(topic.id) ? "" : renderGrammarNotes(topic.id)}
         </div>
       </details>`).join("");
     return `<section class="grammar-theme">
@@ -977,6 +1141,8 @@ function findContextualSuggestions(importedWords) {
 const grammarMatchers = [
   ["marcadores-tiempo", /\b(marcadores? de tiempo|zeitmarker|zeitmarkierungen)\b/i],
   ["pasados", /\b(pasados mas comunes|pasados|pasado simple|pasado imperfecto|pasado continuo|pasado perfecto|pretérito simple|pretérito imperfecto)\b/i],
+  ["presente-futuro", /\b(presente con valor futuro|prasens mit zukunftsbedeutung)\b/i],
+  ["futuro-compuesto", /\b(futuro compuesto|futuro perfecto|futuro anterior)\b/i],
   ["gustos", /\b(gustar|encantar|interesar|gustos y sentimientos|vorlieben und gefuhle|me gusta|dar miedo)\b/i],
   ["articulos", /\b(articulos definidos|articulos indefinidos|articulos|artikel|genus|geschlecht)\b/i],
   ["kontraktionen", /\b(contracciones|kontraktionen|kontraktion)\b/i],
@@ -985,7 +1151,7 @@ const grammarMatchers = [
   ["anrede", /\b(pronombres de tratamiento|anredeformen|anrede|usted y ustedes|ustedes y usted|voseo|ustedeo|tuteo)\b/i],
   ["relativzeiten", /\b(consecutio temporum|zeitfolge|concordancia de tiempos)\b/i],
   ["subjuntivo-tiempo", /\b(cuando|en cuanto|hasta que)\b.*\b(subjuntivo|futuro|zukunft)\b|\b(subjuntivo)\b.*\b(cuando|en cuanto|hasta que)\b/i],
-  ["futuro-perifrastico", /\b(futuro perifrastico|ir a \+ infinitivo)\b/i],
+  ["futuro-perifrastico", /\b(futuros mas usados en colombia|futuro perifrastico|ir a \+ infinitivo)\b/i],
   ["futuro-simple", /\b(futuro simple|futuro|zukunft|ir a \+ infinitivo)\b/i],
   ["subjuntivo", /\b(subjuntivo|conjuntivo)\b/i],
   ["pasado-pluscuamperfecto", /\b(pluscuamperfecto|preterito pluscuamperfecto)\b/i],
@@ -1032,6 +1198,13 @@ function parseNotes(text) {
       continue;
     }
     if (subheading && grammarId) {
+      const explicitFutureSimple = match?.[0] !== "futuro-simple" || /\bfuturo simple\b/.test(normalizedText(clean));
+      if (match && explicitFutureSimple && ["futuro-perifrastico", "futuro-simple", "presente-futuro", "futuro-compuesto"].includes(match[0])) {
+        flushGrammar();
+        grammarId = match[0];
+        grammarLines.push(clean);
+        continue;
+      }
       grammarLines.push(clean);
       continue;
     }
@@ -1187,6 +1360,7 @@ document.querySelectorAll(".filter-tab[data-grammar-filter]").forEach((button) =
 }));
 document.querySelector("#vocab-search").addEventListener("input", renderVocabulary);
 document.querySelector("#grammar-search").addEventListener("input", renderGrammar);
+document.querySelector("#anchor-phrase-search").addEventListener("input", renderAnchorPhrases);
 document.querySelector("#study-button").addEventListener("click", startReview);
 document.querySelector("#hero-action").addEventListener("click", () => {
   navigate("vocab");
@@ -1209,5 +1383,6 @@ document.querySelector("#import-file").addEventListener("change", async (event) 
 renderStats();
 renderVocabulary();
 renderGrammar();
+renderAnchorPhrases();
 renderImportReports();
 if (needsVocabularyReset) saveState();

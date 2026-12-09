@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#f6f5f0">
     <title>Claro — Vom Verstehen zum Sprechen</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="styles.css?v=grammatik-20261208-3">
+    <link rel="stylesheet" href="styles.css?v=grammatik-20261209-1">
   </head>
   <body>
     <div class="app-shell">
@@ -20,6 +20,7 @@
           <button class="nav-link active" data-page="home"><span class="nav-icon">⌂</span>Übersicht</button>
           <button class="nav-link" data-page="vocab"><span class="nav-icon">▤</span>Wortschatz <span class="nav-count" id="due-count">0</span></button>
           <button class="nav-link" data-page="grammar"><span class="nav-icon">⌘</span>Grammatik</button>
+          <button class="nav-link" data-page="phrases"><span class="nav-icon">❝</span>Redemuster</button>
         </nav>
         <div class="sidebar-bottom">
           <div class="level-card">
@@ -73,7 +74,7 @@
           </div>
 
           <div class="section-heading section-heading-lower">
-            <div><p class="eyebrow">DEINE LERNWEGE</p><h2>Zwei Bereiche, ein Ziel.</h2></div>
+            <div><p class="eyebrow">DEINE LERNWEGE</p><h2>Drei Bereiche, ein Ziel.</h2></div>
           </div>
           <div class="path-grid">
             <button class="path-card" data-page="vocab">
@@ -87,6 +88,12 @@
               <span class="path-tag">ZUSAMMENHÄNGE SEHEN</span><strong>Grammatik</strong>
               <span class="path-desc">Klar sortierte Erklärungen, Vergleiche und Beispiele für dein B2/C1-Ziel.</span>
               <span class="path-link">Zur Grammatikübersicht <b>→</b></span>
+            </button>
+            <button class="path-card" data-page="phrases">
+              <span class="path-icon path-icon-lavender">¡</span><span class="path-arrow">↗</span>
+              <span class="path-tag">NATÜRLICH SPRECHEN</span><strong>Redemuster</strong>
+              <span class="path-desc">Wiederverwendbare Mini-Sätze und typische Wendungen aus dem gesprochenen Spanisch.</span>
+              <span class="path-link">Zu den Redemustern <b>→</b></span>
             </button>
           </div>
           <footer class="research-note"><span>✦</span><p><b>Warum aktives Abrufen?</b> Verteilter Abruf mit Feedback unterstützt langfristiges Behalten. Die gewählten Stufen sind ein praktischer Startplan, keine wissenschaftlich als optimal belegten Einzelabstände. <a href="https://doi.org/10.1177/13621688211053525" target="_blank" rel="noopener noreferrer">Studie zu Fremdsprachenvokabeln ↗</a></p><button data-page="vocab">Zum Wortschatz <span>→</span></button></footer>
@@ -141,9 +148,19 @@
           <div class="empty-state hidden" id="grammar-empty"><div>⌕</div><h3>Kein Thema gefunden.</h3><p>Ändere die Suche oder den ausgewählten Bereich.</p></div>
           <footer class="grammar-footnote">Die Übersichten sind Lernstützen. Verben, Bedeutung und Kontext können die passende Form verändern – prüfe knifflige Beispiele gern mit deiner Lehrkraft.</footer>
         </section>
+
+        <section class="page" id="page-phrases">
+          <div class="page-title-row">
+            <div><p class="eyebrow">SPRACHLICHE BAUSTEINE FÜR DEN ALLTAG</p><h1>Redemuster mit <em>Wiedererkennung.</em></h1><p class="intro">Keine Einzelwörter und keine Grammatik-Kapitel: Lerne natürliche Mini-Sätze als Muster, verstehe, was du austauschen kannst, und baue eigene Aussagen.</p></div>
+          </div>
+          <div class="grammar-tools"><label class="search-box grammar-search"><span>⌕</span><input id="anchor-phrase-search" type="search" placeholder="Redemuster oder Bedeutung suchen…"></label></div>
+          <div class="anchor-phrase-intro"><b>So verwendest du die Muster</b><span>Lies das Muster laut, achte auf den austauschbaren Teil und bilde danach einen eigenen Satz. Beispiele zeigen natürliche Verwendung; nicht jedes Wort lässt sich in jeder Wendung beliebig ersetzen.</span></div>
+          <div class="anchor-phrase-grid" id="anchor-phrase-grid"></div>
+          <div class="empty-state hidden" id="anchor-phrase-empty"><div>⌕</div><h3>Kein Redemuster gefunden.</h3><p>Versuche ein anderes Wort oder eine andere Bedeutung.</p></div>
+        </section>
       </main>
     </div>
     <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
-    <script src="app.js?v=grammatik-20261208-3"></script>
+    <script src="app.js?v=grammatik-20261209-1"></script>
   </body>
 </html>
