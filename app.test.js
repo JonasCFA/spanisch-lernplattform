@@ -63,6 +63,21 @@ test("starts empty and resets old words once while preserving grammar", () => {
   assert.equal(reloaded.execute("state.words[0].dueAt"), 456);
 });
 
+test("keeps import reports in a closed history and highlights unassigned content", async () => {
+  const a = app();
+  a.execute("renderImportReports()");
+  assert.equal(a.document.querySelector("#import-history").classList.contains("hidden"), true);
+  await a.context.importWords({ name: "erste.txt", text: async () => "hola = hallo\nNicht erkannt" });
+  await a.context.importWords({ name: "zweite.txt", text: async () => "gracias = danke" });
+  assert.equal(a.document.querySelector("#import-history").classList.contains("hidden"), false);
+  assert.equal(a.document.querySelector("#import-history-summary").textContent, "Importberichte (2) · 1 nicht zugeordnet");
+  assert.match(a.document.querySelector("#import-results").innerHTML, /erste\.txt/);
+  assert.match(a.document.querySelector("#import-results").innerHTML, /zweite\.txt/);
+  assert.match(a.document.querySelector("#import-results").innerHTML, /Nicht erkannt/);
+  const page = readFileSync(`${__dirname}/index.html`, "utf8");
+  assert.match(page, /<details class="import-history hidden" id="import-history">/);
+});
+
 test("switches direction before and during review and remembers the selection", async () => {
   const a = app();
   await a.context.importWords({ name: "kurs.csv", text: async () => "spanish,german\nhola,hallo" });

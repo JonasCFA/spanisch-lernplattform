@@ -10,6 +10,8 @@ Eine persönliche, statische Lernhomepage für Wortschatz und Grammatik auf dem 
 
 Unter **Wortschatz → Unterlagen importieren** kannst du mehrere CSV-, JSON-, Text-, Markdown- und Obsidian-Canvas-Dateien (`.canvas`) laden. Alle Dateien werden ausschließlich im Browser verarbeitet. Die Website liest keine Ordner automatisch aus und synchronisiert nicht zwischen Geräten. PDF, Word-Dateien, Bilder und Canvas-Knoten mit externen Dateien oder Links werden nicht eingelesen.
 
+Die gespeicherten Importberichte sind standardmäßig unter **Importberichte** zugeklappt. Dort kannst du auch später prüfen, welche Inhalte nicht automatisch zugeordnet wurden.
+
 Für Text, Markdown oder Textknoten einer Obsidian-Canvas-Datei nutze beispielsweise:
 
 ```text

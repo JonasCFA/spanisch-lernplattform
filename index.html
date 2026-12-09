@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#f6f5f0">
     <title>Claro — Vom Verstehen zum Sprechen</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="styles.css?v=anchor-20261209-2">
+    <link rel="stylesheet" href="styles.css?v=import-20261209-1">
   </head>
   <body>
     <div class="app-shell">
@@ -105,7 +105,10 @@
             <label class="button button-dark import-button">↑ <span>Unterlagen importieren</span><input id="import-file" type="file" multiple accept=".csv,.json,.canvas,.md,.txt,text/csv,application/json,text/plain,text/markdown"></label>
           </div>
           <div class="import-explanation">CSV, JSON, Text, Markdown oder Obsidian-Canvas (.canvas) · Verarbeitung nur in diesem Browser</div>
-          <div id="import-results" aria-live="polite"></div>
+          <details class="import-history hidden" id="import-history">
+            <summary id="import-history-summary">Importberichte</summary>
+            <div id="import-results"></div>
+          </details>
           <div class="level-overview">
             <div class="level-overview-heading"><div><p class="eyebrow">DEINE LERNSTUFEN</p><h2>Wie gut sitzen deine Wörter?</h2></div><span>Zum Filtern eine Stufe wählen</span></div>
             <div class="level-grid" id="level-grid" aria-label="Wortschatz nach Lernstufe"></div>
@@ -161,6 +164,6 @@
       </main>
     </div>
     <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
-    <script src="app.js?v=anchor-20261209-2"></script>
+    <script src="app.js?v=import-20261209-1"></script>
   </body>
 </html>

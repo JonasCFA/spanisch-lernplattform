@@ -1443,6 +1443,10 @@ function parseImport(fileName, text) {
 }
 
 function renderImportReports() {
+  const count = state.importReports.length;
+  const unassigned = state.importReports.reduce((total, report) => total + report.unassigned.length, 0);
+  document.querySelector("#import-history").classList.toggle("hidden", count === 0);
+  document.querySelector("#import-history-summary").textContent = `Importberichte (${count})${unassigned ? ` · ${unassigned} nicht zugeordnet` : ""}`;
   document.querySelector("#import-results").innerHTML = state.importReports.map((report) => `
     <details class="import-report">
       <summary><b>${escapeHTML(report.fileName)}</b> · ${report.words} neue Kurswörter · ${report.notes} neue Grammatiknotizen · ${report.suggestions} Ergänzungen · ${report.unassigned.length} nicht zugeordnet</summary>
