@@ -248,6 +248,72 @@ test("integrates explicit imported connectors by category without discarding oth
   assert.match(a.document.querySelector("#grammar-grid").innerHTML, /<details class="connector-section" open>\s*<summary>Ursache/);
 });
 
+test("adds individually translated connector vocabulary without duplicating existing study cards", async () => {
+  const a = app({ learningVersion: 3, grammarVocabularyVersion: 1, words: [
+    { id: "my-card", spanish: "encima", german: "obendrauf", topic: "Mein Kurs", source: "canvas", level: 3, interval: 7, reps: 4, dueAt: 123 }
+  ], grammarNotes: [] });
+  await a.context.importWords({ name: "conectores.txt", text: async () => "# Conectores\n## Causa\nmerced a = dank\n## Unbekannte Kategorie\nsupongamos = nehmen wir an\n" });
+  const words = a.execute("state.words");
+  assert.equal(words.filter((word) => word.spanish === "encima").length, 1);
+  assert.equal(words.find((word) => word.spanish === "encima").dueAt, 123);
+  assert.equal(words.find((word) => word.spanish === "encima").german, "obendrauf");
+  assert.equal(words.find((word) => word.spanish === "merced a").german, "dank");
+  assert.equal(words.find((word) => word.spanish === "aparte").german, "außerdem; abgesehen davon");
+  assert.equal(words.some((word) => word.spanish === "supongamos"), false);
+  const count = words.length;
+  await a.context.importWords({ name: "conectores.txt", text: async () => "# Conectores\n## Causa\nmerced a = dank\n" });
+  assert.equal(a.execute("state.words.length"), count);
+});
+
+test("migrates existing connector notes once, preserving progress and saving it", () => {
+  const a = app({ learningVersion: 3, words: [
+    { id: "known", spanish: "aunque", german: "obwohl", source: "canvas", level: 4, reps: 8, interval: 14, dueAt: 999 }
+  ], grammarNotes: [{ topicId: "konnektoren", fileName: "alt.txt", text: "Causa\nmerced a = dank" }] });
+  a.execute("migrateGrammarVocabulary()");
+  const saved = JSON.parse(a.execute("localStorage.getItem(STORAGE_KEY)"));
+  assert.equal(saved.grammarVocabularyVersion, 1);
+  assert.equal(saved.words.find((word) => word.spanish === "aunque").dueAt, 999);
+  assert.equal(saved.words.find((word) => word.spanish === "aunque").reps, 8);
+  const encima = saved.words.find((word) => word.spanish === "encima");
+  assert.match(encima.german, /obendrein/);
+  assert.match(encima.example, /encima/);
+  assert.equal(encima.level, 0);
+  assert.equal(saved.words.find((word) => word.spanish === "merced a").german, "dank");
+  const count = saved.words.length;
+  a.execute("migrateGrammarVocabulary()");
+  assert.equal(a.execute("state.words.length"), count);
+  const reloaded = app(saved);
+  reloaded.execute("migrateGrammarVocabulary()");
+  assert.equal(reloaded.execute("state.words.length"), count);
+});
+
+test("provides each lesson connector as an individually learnable card", () => {
+  const a = app();
+  a.execute('state.grammarNotes = [{ topicId: "konnektoren", text: "Conectores" }]; migrateGrammarVocabulary()');
+  const words = a.execute("state.words");
+  for (const term of [
+    "primero", "en primer lugar", "para empezar", "después", "después de", "luego", "más tarde",
+    "a continuación", "antes", "antes de", "previamente", "finalmente", "por último", "al final",
+    "mientras", "mientras tanto", "además", "también", "aparte", "encima", "incluso", "por otra parte",
+    "asimismo", "porque", "ya que", "puesto que", "como", "debido a", "gracias a", "por eso",
+    "por lo tanto", "así que", "en consecuencia", "de ahí que", "por consiguiente", "pero",
+    "sin embargo", "no obstante", "en cambio", "por el contrario", "aunque", "a pesar de",
+    "a pesar de que", "aun así", "pese a", "para", "con el fin de", "a fin de",
+    "por ejemplo", "es decir", "o sea", "en otras palabras", "esto es", "de hecho",
+    "en realidad", "sobre todo", "especialmente", "en efecto", "claro que", "si",
+    "siempre que", "a menos que"
+  ]) assert.equal(words.filter((word) => word.spanish === term).length, 1, term);
+});
+
+test("imports explicitly labelled vocabulary within grammar without turning verb forms into words", async () => {
+  const a = app();
+  await a.context.importWords({ name: "lektion.txt", text: async () => "# Presente\n## Vokabeln\nel retraso = die Verspätung\nalcanzar = erreichen; schaffen\n## Formen\nyo = ich\ncantar → cantando\n" });
+  assert.equal(a.execute('state.words.find(word => word.spanish === "alcanzar").german'), "erreichen; schaffen");
+  assert.equal(a.execute('state.words.find(word => word.spanish === "el retraso").german'), "die Verspätung");
+  assert.equal(a.execute('state.words.some(word => word.spanish === "yo" || word.spanish === "cantar")'), false);
+  assert.match(a.execute('state.grammarNotes[0].text'), /cantar → cantando/);
+});
+
 test("imports Colombian tense lesson into coherent marker and past-tense blocks", async () => {
   const a = app();
   const text = readFileSync(`${__dirname}/../clase3-import.txt`, "utf8");

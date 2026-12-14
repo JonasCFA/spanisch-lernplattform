@@ -577,6 +577,40 @@ const connectorSections = [
   }
 ];
 
+const connectorVocabulary = [
+  ["primero", "zuerst"], ["en primer lugar", "erstens; an erster Stelle"],
+  ["para empezar", "um anzufangen"], ["después", "danach"], ["después de", "nach (+ Nomen oder Infinitiv)"],
+  ["luego", "danach; später"], ["más tarde", "später"], ["a continuación", "anschließend"],
+  ["antes", "vorher; zuvor"], ["antes de", "vor; bevor (+ Nomen oder Infinitiv)"],
+  ["previamente", "zuvor"], ["finalmente", "schließlich"], ["por último", "zuletzt"],
+  ["al final", "am Ende; schließlich"], ["mientras", "während"], ["mientras tanto", "währenddessen"],
+  ["además", "außerdem"], ["también", "auch"], ["asimismo", "ebenfalls"],
+  ["aparte", "außerdem; abgesehen davon"],
+  ["encima", "obendrein; darüber; obendrauf", "Llueve y encima hace frío.", "Es regnet und obendrein ist es kalt."],
+  ["incluso", "sogar"], ["por otra parte", "andererseits; auf der anderen Seite"],
+  ["porque", "weil"], ["como", "da; weil (am Satzanfang); wie"],
+  ["ya que", "da; weil"], ["puesto que", "da; weil"], ["dado que", "da; angesichts dessen, dass"],
+  ["pues", "denn; weil"], ["debido a", "aufgrund von; wegen"], ["a causa de", "wegen; aufgrund von"],
+  ["gracias a", "dank"], ["por culpa de", "wegen; durch die Schuld von"],
+  ["visto que", "da; angesichts dessen, dass"], ["considerando que", "angesichts der Tatsache, dass"],
+  ["por eso", "deshalb"], ["así que", "also; deshalb"], ["por lo tanto", "folglich; daher"],
+  ["por consiguiente", "folglich"], ["en consecuencia", "infolgedessen"],
+  ["de ahí que", "daher kommt es, dass (+ Subjuntivo)"],
+  ["pero", "aber"], ["sin embargo", "jedoch; dennoch"], ["no obstante", "jedoch; dennoch"],
+  ["en cambio", "dagegen; hingegen"], ["por el contrario", "im Gegenteil"],
+  ["aunque", "obwohl; auch wenn"], ["a pesar de", "trotz"], ["pese a", "trotz"],
+  ["a pesar de que", "obwohl"], ["aun así", "trotzdem"],
+  ["para", "für; um ... zu"], ["para que", "damit (+ Subjuntivo)"],
+  ["con el fin de", "mit dem Ziel, ... zu"], ["a fin de", "um ... zu"],
+  ["por ejemplo", "zum Beispiel"], ["es decir", "das heißt"], ["o sea", "das heißt; also"],
+  ["esto es", "das heißt"], ["en otras palabras", "mit anderen Worten"],
+  ["de hecho", "tatsächlich; genau genommen"], ["en efecto", "in der Tat"],
+  ["en realidad", "eigentlich; in Wirklichkeit"], ["sobre todo", "vor allem"],
+  ["especialmente", "besonders"], ["claro que", "natürlich; klar"],
+  ["si", "wenn; falls"], ["siempre que", "vorausgesetzt, dass (+ Subjuntivo)"],
+  ["a menos que", "es sei denn, dass (+ Subjuntivo)"]
+].map(([spanish, german, example = "", exampleDe = ""]) => ({ spanish, german, example, exampleDe, topic: "Konnektoren" }));
+
 const grammarTopics = [
   {
     id: "marcadores-tiempo", number: "01", title: "Zeitmarker & zeitliche Einordnung", category: "tenses",
@@ -981,7 +1015,7 @@ function renderVocabulary() {
       <div class="vocab-word">${escapeHTML(word.spanish)}</div>
       <div class="vocab-translation">${escapeHTML(word.german)}</div>
       <div class="vocab-example">${word.example ? `${escapeHTML(word.example)}<span>${escapeHTML(word.exampleDe || "")}</span>` : "<span>Noch kein Beispielsatz</span>"}</div>
-      <div class="vocab-meta"><span class="topic-chip">${escapeHTML(word.topic)}</span><span class="topic-chip">Stufe ${word.level}</span><span class="topic-chip source-chip">${word.source === "canvas" ? "Kurs" : word.source === "suggested" ? "Themenvorschlag" : "Ergänzung"}</span></div>
+      <div class="vocab-meta"><span class="topic-chip">${escapeHTML(word.topic)}</span><span class="topic-chip">Stufe ${word.level}</span><span class="topic-chip source-chip">${word.source === "canvas" ? "Kurs" : word.source === "grammar" ? "Grammatik" : word.source === "suggested" ? "Themenvorschlag" : "Ergänzung"}</span></div>
     </article>`).join("");
   document.querySelector("#vocab-empty").classList.toggle("hidden", words.length > 0);
   list.classList.toggle("hidden", words.length === 0);
@@ -1240,7 +1274,7 @@ function renderAnchorPhrases() {
   document.querySelector("#anchor-phrase-empty").classList.toggle("hidden", matches.length > 0);
 }
 
-function getConnectorSections() {
+function getConnectorSections(notes = state.grammarNotes) {
   const sections = connectorSections.map((section) => ({ ...section, rows: section.rows.map((row) => [...row]) }));
   const unassigned = [];
   const known = new Set(sections.flatMap((section) => section.rows.flatMap(([terms]) =>
@@ -1248,7 +1282,7 @@ function getConnectorSections() {
   )));
   let currentSection = null;
   let currentFile = null;
-  for (const note of state.grammarNotes.filter((item) => item.topicId === "konnektoren")) {
+  for (const note of notes.filter((item) => item.topicId === "konnektoren")) {
     if (note.fileName !== currentFile) currentSection = null;
     currentFile = note.fileName;
     for (const rawLine of note.text.split(/\r?\n/)) {
@@ -1707,6 +1741,55 @@ function renderImportReports() {
     </details>`).join("");
 }
 
+function grammarVocabulary(notes, words) {
+  const isTerm = (terms) => /^[\p{L}\s'-]+$/u.test(terms) && terms.trim().split(/\s+/).length <= 5;
+  const imported = [];
+  let vocabularySection = false;
+  let lastFile;
+  let lastTopic;
+  for (const note of notes) {
+    if (note.fileName !== lastFile || note.topicId !== lastTopic) vocabularySection = false;
+    lastFile = note.fileName;
+    lastTopic = note.topicId;
+    for (const rawLine of note.text.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      if (/^(?:vocabulario|vokabeln|wortschatz)\s*:?\s*$/i.test(line)) {
+        vocabularySection = true;
+        continue;
+      }
+      const pair = line.match(/^([^=→]{1,60})\s+(?:=|→)\s+([^=→]{1,100})$/);
+      if (vocabularySection && pair && isTerm(pair[1].trim())) {
+        imported.push({ spanish: pair[1].trim(), german: pair[2].trim(), topic: "Grammatik" });
+      } else {
+        vocabularySection = false;
+      }
+    }
+  }
+  if (notes.some((note) => note.topicId === "konnektoren")) {
+    const baseline = new Set(connectorSections.flatMap((section) => section.rows.map(([terms]) => terms)));
+    imported.push(...getConnectorSections(notes).sections.flatMap((section) => section.rows
+      .filter(([terms]) => !baseline.has(terms) && isTerm(terms))
+      .map(([spanish, german]) => ({ spanish, german, topic: "Konnektoren" }))));
+  }
+  const existing = new Set(words.map((word) => vocabularyKey(word.spanish)));
+  const curated = notes.some((note) => note.topicId === "konnektoren") ? connectorVocabulary : [];
+  return [...imported, ...curated].filter((word) => {
+    const key = vocabularyKey(word.spanish);
+    if (existing.has(key)) return false;
+    existing.add(key);
+    return true;
+  }).map((word) => makeWord(word, "grammar"));
+}
+
+function migrateGrammarVocabulary() {
+  if (state.grammarVocabularyVersion >= 1) return;
+  const added = grammarVocabulary(state.grammarNotes, state.words);
+  const previousState = state;
+  state = { ...state, words: [...added, ...state.words], grammarVocabularyVersion: 1 };
+  if (!saveState()) state = previousState;
+}
+
 async function importWords(file) {
   try {
     const parsed = parseImport(file.name, await file.text());
@@ -1744,12 +1827,13 @@ async function importWords(file) {
       return lines.length ? [{ ...note, text: lines.join("\n"), fileName: file.name }] : [];
     });
     const suggestions = findContextualSuggestions(normalized);
+    const grammarWords = grammarVocabulary(parsed.notes, [...state.words, ...unique, ...suggestions]);
     const previousState = state;
     state = {
       ...state,
-      words: [...suggestions, ...unique, ...state.words.map((word) => upgrades.get(vocabularyKey(word.spanish)) || word)],
+      words: [...grammarWords, ...suggestions, ...unique, ...state.words.map((word) => upgrades.get(vocabularyKey(word.spanish)) || word)],
       grammarNotes: [...state.grammarNotes, ...newNotes],
-      importReports: [{ fileName: file.name, words: unique.length, notes: newNotes.length, suggestions: suggestions.length, unassigned: parsed.unassigned }, ...state.importReports]
+      importReports: [{ fileName: file.name, words: unique.length + grammarWords.length, notes: newNotes.length, suggestions: suggestions.length, unassigned: parsed.unassigned }, ...state.importReports]
     };
     if (!saveState()) {
       state = previousState;
@@ -1758,7 +1842,7 @@ async function importWords(file) {
     renderVocabulary();
     renderGrammar();
     renderImportReports();
-    showToast(`${file.name}: ${unique.length} Wörter, ${newNotes.length} Grammatiknotizen, ${parsed.unassigned.length} ungeklärt.`);
+    showToast(`${file.name}: ${unique.length + grammarWords.length} Wörter, ${newNotes.length} Grammatiknotizen, ${parsed.unassigned.length} ungeklärt.`);
   } catch (error) {
     console.error("Could not import file.", error);
     showToast(`${file.name}: ${error.message || "Datei konnte nicht gelesen werden."}`);
@@ -1805,6 +1889,7 @@ document.querySelector("#import-file").addEventListener("change", async (event) 
   for (const file of files) await importWords(file);
 });
 
+migrateGrammarVocabulary();
 renderStats();
 renderVocabulary();
 renderGrammar();
