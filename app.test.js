@@ -317,7 +317,7 @@ test("integrates lesson notes into the matching tense forms instead of a separat
   assert.match(html, /class="course-integration"/);
 });
 
-test("structures course notes across grammar topics and keeps all distinct examples visible", async () => {
+test("structures course notes across grammar topics and keeps contrasting articles visible", async () => {
   const a = app();
   await a.context.importWords({ name: "artikel.txt", text: async () => "# Artículos definidos\nDer Artikel steht vor dem Nomen.\nel = maskulin\nla = feminin\n## Beispiele\nEl libro es nuevo.\nLa casa es grande.\nLos perros son pequeños.\n" });
   const html = a.document.querySelector("#grammar-grid").innerHTML;
@@ -342,7 +342,79 @@ test("finds imported tense examples in their actual form", async () => {
   a.execute("renderGrammar()");
   const html = a.document.querySelector("#grammar-grid").innerHTML;
   assert.match(html, /<details class="tense-form" open>\s*<summary><span>Pasado continuo/);
-  assert.match(html, /<div class="course-examples">[\s\S]*Estaba cocinando en casa/);
+  assert.match(html, /<details class="course-extra-examples" open>[\s\S]*Estaba cocinando en casa/);
+});
+
+test("selects different grammatical contrasts rather than a fixed number of examples", () => {
+  const a = app();
+  a.context.examples = [
+    "Estaba estudiando en casa.",
+    "Estaba cocinando en casa.",
+    "Estaba leyendo en casa.",
+    "Mientras tú dormías, él estaba leyendo.",
+    "Cuando llegué, ella estaba trabajando.",
+    "No estaba durmiendo.",
+    "¿Estabas trabajando?"
+  ];
+  const { selected, additional } = a.execute("selectCourseExamples(examples)");
+  assert.deepEqual(Array.from(selected), [
+    "Estaba estudiando en casa.",
+    "Mientras tú dormías, él estaba leyendo.",
+    "Cuando llegué, ella estaba trabajando.",
+    "No estaba durmiendo.",
+    "¿Estabas trabajando?"
+  ]);
+  assert.deepEqual(Array.from(additional), ["Estaba cocinando en casa.", "Estaba leyendo en casa."]);
+  const html = a.execute('renderStructuredCourseNotes(["Beispiele", ...examples])');
+  assert.match(html, /<summary>Weitere Beispiele \(2\)<\/summary>/);
+  assert.match(html, /Estaba leyendo en casa/);
+});
+
+test("keeps a new combination of previously seen grammatical contrasts", () => {
+  const a = app();
+  a.context.examples = [
+    "Cuando llegué, estaba trabajando.",
+    "No estaba durmiendo.",
+    "Cuando llegué, no estaba durmiendo.",
+    "Cuando llegué, no estaba cocinando."
+  ];
+  const { selected, additional } = a.execute("selectCourseExamples(examples)");
+  assert.ok(selected.includes("Cuando llegué, no estaba durmiendo."));
+  assert.ok(additional.includes("Cuando llegué, no estaba cocinando."));
+});
+
+test("does not deduplicate conjugations that differ only by an accent", () => {
+  const a = app({ learningVersion: 3, words: [], grammarNotes: [
+    { topicId: "presente", fileName: "kurs.txt", text: "Hablo español.\nHabló español." }
+  ] });
+  a.context.lines = ["Beispiele", "Hablo español.", "Habló español."];
+  const html = a.execute("renderStructuredCourseNotes(lines)");
+  assert.match(html, /Hablo español/);
+  assert.match(html, /Habló español/);
+  const notes = a.execute('getTenseCourseNotes().sections.get("presente")');
+  assert.ok(notes.includes("Hablo español."));
+  assert.ok(notes.includes("Habló español."));
+});
+
+test("keeps examples without an identifiable contrast and distinguishes common past and future forms", () => {
+  const a = app();
+  a.context.examples = [
+    "Trabajo con café.",
+    "Vivo en Bogotá.",
+    "Tomé café.",
+    "Llegué a casa.",
+    "Trabajaba en Londres.",
+    "Enviaré el informe.",
+    "Para abril habré reservado el vuelo."
+  ];
+  const { selected, additional } = a.execute("selectCourseExamples(examples)");
+  assert.ok(selected.includes("Trabajo con café."));
+  assert.ok(selected.includes("Vivo en Bogotá."));
+  assert.ok(selected.includes("Tomé café."));
+  assert.ok(additional.includes("Llegué a casa."));
+  assert.ok(selected.includes("Trabajaba en Londres."));
+  assert.ok(selected.includes("Enviaré el informe."));
+  assert.ok(selected.includes("Para abril habré reservado el vuelo."));
 });
 
 test("recognizes unheaded examples without hiding contrasting uses or treating rules as sentences", () => {
@@ -406,6 +478,31 @@ test("does not assign connectors after an unknown heading and preserves legacy n
   a.document.querySelector("#grammar-search").value = "supongamos";
   a.execute("renderGrammar()");
   assert.match(a.document.querySelector("#grammar-grid").innerHTML, /<details class="connector-section" open><summary>Nicht eindeutig zugeordnet/);
+});
+
+test("keeps connector category across lesson explanations and stops at another heading", async () => {
+  const a = app();
+  const lesson = `# Conectores
+## Causa - ¿por qué?
+Funcionan para unir ideas y explicar la causa.
+Se usa para introducir una causa:
+merced a = dank
+## Consecuencia / resultado
+Su función es expresar el resultado.
+así pues = folglich
+## Otros conectores:
+supongamos = nehmen wir an
+## Contraste / oposición
+Introducen una idea diferente.
+contrariamente = gegenteilig`;
+  await a.context.importWords({ name: "conectores.txt", text: async () => lesson });
+  const { sections, unassigned } = a.execute("getConnectorSections()");
+  const section = (id) => sections.find((item) => item.id === id);
+  assert.ok(section("ursache").rows.some((row) => row[0] === "merced a"));
+  assert.ok(section("folge").rows.some((row) => row[0] === "así pues"));
+  assert.ok(section("gegensatz").rows.some((row) => row[0] === "contrariamente"));
+  assert.ok(unassigned.includes("supongamos = nehmen wir an"));
+  assert.ok(!sections.some((item) => item.rows.some((row) => row[0] === "supongamos")));
 });
 
 test("shows forms as theme cards with regular tables, irregular forms, and usage guidance", () => {

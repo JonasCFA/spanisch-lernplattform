@@ -1088,7 +1088,7 @@ function getTenseCourseNotes() {
       const section = note.topicId === "marcadores-tiempo"
         ? tenseMarkerSection(line, headingSection || currentSection)
         : headingSection || currentSection || "overview";
-      const key = `${section}\n${normalizedText(line)}`;
+      const key = `${section}\n${line.toLocaleLowerCase("es")}`;
       if (seen.has(key)) continue;
       seen.add(key);
       if (section === "overview") overview.push(line);
@@ -1107,12 +1107,68 @@ function isCourseExample(line) {
     /^(?:yo|tu|el|ella|usted|nosotros|nosotras|ellos|ellas|ustedes|me|te|se|nos|no|cuando|mientras|ayer|anoche|hoy|manana|ahora|si|aunque|para|despues|antes|de repente|la|las|los|un|una|estaba|estabas|estabamos|estaban|habia|hice|llegue|comi|sali|sono|voy|vamos|he|has|ha|hemos|han)\s+\S/.test(text);
 }
 
+function courseExampleFeatures(line) {
+  const text = normalizedText(line);
+  const features = new Set(["grundbeispiel"]);
+  const cues = [
+    ["frage", /[¿?]/],
+    ["verneinung", /\b(?:no|nunca|jamas|tampoco|todavia no)\b/],
+    ["bedingung", /\bsi\b/],
+    ["zeitpunkt", /\b(?:cuando|en cuanto|hasta que)\b/],
+    ["gleichzeitigkeit", /\bmientras\b/],
+    ["einraumung", /\b(?:aunque|a pesar de|pese a)\b/],
+    ["ursache", /\b(?:porque|ya que|puesto que)\b/],
+    ["folge", /\b(?:por eso|por lo tanto|asi que)\b/],
+    ["gegensatz", /\b(?:pero|sin embargo|en cambio)\b/],
+    ["zweck", /\b(?:para que|para)\b/],
+    ["vorzeitigkeit", /\b(?:antes de|para entonces|para cuando)\b/],
+    ["abschluss", /\b(?:ya|todavia|nunca|alguna vez)\b/],
+    ["zeitmarker-vergangenheit", /\b(?:ayer|anoche|anteayer|pasad[oa]s?|hace \w+)\b/],
+    ["zeitmarker-gegenwart", /\b(?:hoy|ahora|esta semana|este mes|este ano)\b/],
+    ["zeitmarker-zukunft", /\b(?:manana|pasado manana|proxim[oa]s?|el ano que viene|la semana que viene)\b/],
+    ["imperfecto", /\b\w+(?:aba|abas|abamos|aban|iamos|iais)\b/],
+    ["indefinido-unregelmassig", /\b(?:fui|fue|fueron|hice|hizo|dije|dijo|tuve|tuvo|estuve|estuvo|pude|pudo|vine|vino|puse|puso|traje|trajo)\b/],
+    ["reflexiv", /\b(?:me|te|se|nos)\s+(?:despierto|despiertas|despierta|despertamos|pongo|pones|pone|ponemos|quedo|quedas|queda|quedamos)\b/],
+    ["progressiv", /\b(?:estaba|estabas|estabamos|estaban|estoy|estas|esta|estamos|estan)\s+\w+(?:ando|iendo|yendo)\b/],
+    ["perfekt", /\b(?:he|has|ha|hemos|han)\s+\w+(?:ado|ido|to|so|cho)\b/],
+    ["pluscuamperfekt", /\b(?:habia|habias|habiamos|habian)\s+\w+(?:ado|ido|to|so|cho)\b/],
+    ["futuro-compuesto", /\b(?:habre|habras|habra|habremos|habran)\s+\w+(?:ado|ido|to|so|cho)\b/],
+    ["ir-a", /\b(?:voy|vas|va|vamos|van)\s+a\s+\w+(?:ar|er|ir)\b/],
+    ["artikel-maskulin-singular", /^(?:el|un)\s/],
+    ["artikel-feminin-singular", /^(?:la|una)\s/],
+    ["artikel-maskulin-plural", /^(?:los|unos)\s/],
+    ["artikel-feminin-plural", /^(?:las|unas)\s/]
+  ];
+  for (const [feature, pattern] of cues) if (pattern.test(text)) features.add(feature);
+  if (/[a-záéíóúñ]+ía(?:s|n)?(?=$|[\s,.!?¿¡;:])/i.test(line)) features.add("imperfecto");
+  if (/\b(?:habl|com|estudi|llegu?|trabaj|viaj|mir|escuch|tom|jug|cerr|envi|reserv|visit|llam|mand|cocin|entren|bail|compr|termin|empez|perd|vend|beb|corr|recib|decid|escrib|abr)(?:é|ó)(?=$|[\s,.!?¿¡;:])/i.test(line)) features.add("indefinido-regular");
+  if (/\b(?:[a-z]+(?:ar|er|ir)|tendr|vendr|podr|pondr|saldr|dir|har|habr|querr|sabr)(?:é|ás|á|emos|éis|án)(?=$|[\s,.!?¿¡;:])/i.test(line)) features.add("futuro-simple");
+  return features;
+}
+
+function selectCourseExamples(examples) {
+  const selected = [];
+  const additional = [];
+  const covered = new Set();
+  for (const example of examples) {
+    const features = courseExampleFeatures(example);
+    const signature = [...features].sort().join("|");
+    if (features.size === 1 || !covered.has(signature)) {
+      selected.push(example);
+      covered.add(signature);
+    } else {
+      additional.push(example);
+    }
+  }
+  return { selected, additional };
+}
+
 function renderStructuredCourseNotes(lines, query = "", sources = []) {
   const unique = [];
   const seen = new Set();
   for (const rawLine of lines) {
     const line = rawLine.trim();
-    const key = normalizedText(line);
+    const key = line.toLocaleLowerCase("es");
     if (!line || seen.has(key)) continue;
     seen.add(key);
     unique.push(line);
@@ -1143,11 +1199,14 @@ function renderStructuredCourseNotes(lines, query = "", sources = []) {
     }
     rules.push(line);
   }
+  const { selected, additional } = selectCourseExamples(examples);
+  const extraMatchesQuery = query && additional.some((line) => line.toLocaleLowerCase("de").includes(query));
   const table = rows.length ? renderConjugationTable({ title: "Formen und Bedeutung", headers: ["Ausdruck / Form", "Bedeutung / Form"], rows }) : "";
   return `<div class="course-integration">
     ${rules.length ? `<div class="course-rules">${rules.map((line) => `<p>${escapeHTML(line)}</p>`).join("")}</div>` : ""}
     ${table}
-    ${examples.length ? `<div class="course-examples"><b>Beispiele</b>${examples.map((line) => `<div class="grammar-example"><strong>${escapeHTML(line)}</strong></div>`).join("")}</div>` : ""}
+    ${selected.length ? `<div class="course-examples"><b>Beispiele</b>${selected.map((line) => `<div class="grammar-example"><strong>${escapeHTML(line)}</strong></div>`).join("")}</div>` : ""}
+    ${additional.length ? `<details class="course-extra-examples"${extraMatchesQuery ? " open" : ""}><summary>Weitere Beispiele (${additional.length})</summary>${additional.map((line) => `<div class="grammar-example"><strong>${escapeHTML(line)}</strong></div>`).join("")}</details>` : ""}
     <details class="course-original"><summary>Vollständigen Import zur Kontrolle ansehen</summary>
       ${renderGrammarText(unique)}
       ${sources.length ? `<p>Quellen: ${sources.map(escapeHTML).join(", ")}</p>` : ""}
@@ -1209,11 +1268,17 @@ function getConnectorSections() {
         currentSection.rows.push([terms, translation]);
         continue;
       }
-      const heading = normalizedText(line);
-      const matches = line.length <= 60 && !/[.!?¿¡=]/.test(line)
+      const heading = normalizedText(line).replace(/\s*[-–—]\s*¿?por que\??:?\s*$/, "");
+      const matches = heading.length <= 60 && !/[.!?¿¡=]/.test(heading)
         ? sections.filter((section) => new RegExp(`\\b(?:${section.headings.source})\\b`, "i").test(heading))
         : [];
-      currentSection = matches.length === 1 && heading.search(matches[0].headings) === 0 ? matches[0] : null;
+      const explanatory = /^(?:se (?:usa|utiliza|emplea|refiere)|sirve|sirven|funciona|funcionan|introduce|introducen|indica|indican|expresa|expresan|conecta|conectan|este|esta|estos|estas|es|diese|dieser|damit|sie|man)\b/.test(heading);
+      if (!explanatory && matches.length === 1 && heading.search(matches[0].headings) === 0) {
+        currentSection = matches[0];
+      } else if (!explanatory) {
+        const looksLikeHeading = /:$/.test(line) || (line.length <= 60 && !/[.!?¿¡,;]/.test(line) && (heading.split(/\s+/).length <= 4 || matches.length > 1));
+        if (looksLikeHeading) currentSection = null;
+      }
     }
   }
   return { sections, unassigned: [...new Set(unassigned)] };
