@@ -504,6 +504,79 @@ const anchorPhrases = [
   }
 ];
 
+const connectorSections = [
+  {
+    id: "zeit", title: "Reihenfolge & Zeit", headings: /reihenfolge|orden y tiempo|zeitliche reihenfolge/i,
+    rule: "Ordne Handlungen zeitlich. Antes de und después de stehen vor Nomen oder Infinitiv; mientras tanto steht selbstständig für „währenddessen“.",
+    rows: [
+      ["primero / en primer lugar / para empezar", "zuerst; um anzufangen"],
+      ["después / luego / más tarde / a continuación", "danach; später; anschließend"],
+      ["antes de / previamente", "vor; zuvor"], ["finalmente / por último / al final", "schließlich; zuletzt"],
+      ["mientras tanto", "währenddessen"]
+    ],
+    example: ["Primero desayuno; después reviso el correo.", "Zuerst frühstücke ich; danach sehe ich die E-Mails durch."]
+  },
+  {
+    id: "ergaenzung", title: "Ergänzung", headings: /informationen erganzen|anadir informacion|erganzung/i,
+    rule: "Füge eine weitere Information hinzu. Encima ist umgangssprachlich und kann eine Beschwerde verstärken.",
+    rows: [["además / también / asimismo", "außerdem; auch; ebenfalls"], ["aparte / encima", "abgesehen davon; obendrein"], ["incluso", "sogar"], ["por otra parte", "andererseits; auf der anderen Seite"]],
+    example: ["Trabajo en Fráncfort y, además, viajo a Londres.", "Ich arbeite in Frankfurt und reise außerdem nach London."]
+  },
+  {
+    id: "ursache", title: "Ursache · Warum?", headings: /ursache|causa/i,
+    rule: "Porque, ya que und puesto que verbinden einen Grund mit einem konjugierten Verb. Como steht als Ursache normalerweise am Satzanfang. Debido a, gracias a und a causa de stehen vor einem Nomen; por culpa de weist Schuld zu.",
+    rows: [
+      ["porque", "weil"], ["como / ya que / puesto que / dado que", "da; weil"],
+      ["pues", "denn; weil"], ["debido a / a causa de", "aufgrund von; wegen"],
+      ["gracias a", "dank"], ["por culpa de", "wegen; durch die Schuld von"],
+      ["visto que / considerando que", "da; angesichts der Tatsache, dass (formell)"]
+    ],
+    example: ["Llegué tarde porque había tráfico.", "Ich kam zu spät, weil Verkehr war."]
+  },
+  {
+    id: "folge", title: "Folge & Ergebnis", headings: /folge|konsequenz|resultado|consecuencia/i,
+    rule: "Leite ein Ergebnis aus dem vorher Gesagten ab. De ahí que steht mit Subjuntivo.",
+    rows: [["por eso / así que", "deshalb; also"], ["por lo tanto / por consiguiente / en consecuencia", "folglich; infolgedessen"], ["de ahí que + Subjuntivo", "daher kommt es, dass"]],
+    example: ["Había tráfico; por eso llegué tarde.", "Es gab Verkehr; deshalb kam ich zu spät."]
+  },
+  {
+    id: "gegensatz", title: "Gegensatz", headings: /gegensatz|contraste|oposicion/i,
+    rule: "Pero verbindet Satzteile direkt. Sin embargo und no obstante stehen oft mit Komma am Anfang eines Satzes oder nach einem Semikolon.",
+    rows: [["pero", "aber"], ["sin embargo / no obstante", "jedoch; dennoch"], ["en cambio", "dagegen; hingegen"], ["por el contrario", "im Gegenteil"]],
+    example: ["El informe es largo; sin embargo, lo terminé a tiempo.", "Der Bericht ist lang; trotzdem habe ich ihn rechtzeitig fertiggestellt."]
+  },
+  {
+    id: "einraeumung", title: "Einräumung · Trotz allem", headings: /einraumung|concesion/i,
+    rule: "Aunque + Indicativo stellt die Information als Tatsache dar; mit Subjuntivo kann sie hypothetisch oder noch offen sein. A pesar de / pese a stehen vor einem Nomen oder Infinitiv; a pesar de que leitet einen Nebensatz ein.",
+    rows: [["aunque", "obwohl; auch wenn"], ["a pesar de / pese a", "trotz"], ["a pesar de que", "obwohl"], ["aun así", "trotzdem"]],
+    example: ["Aunque llovía, salimos.", "Obwohl es regnete, gingen wir raus."]
+  },
+  {
+    id: "zweck", title: "Zweck · Wozu?", headings: /zweck|finalidad/i,
+    rule: "Bei gleichem Subjekt steht meist para + Infinitiv; bei anderem Subjekt typischerweise para que + Subjuntivo.",
+    rows: [["para + Infinitiv", "um ... zu"], ["para que + Subjuntivo", "damit"], ["con el fin de / a fin de + Infinitiv", "mit dem Ziel, ... zu"]],
+    example: ["Estudio español para hablar con más confianza.", "Ich lerne Spanisch, um sicherer zu sprechen."]
+  },
+  {
+    id: "erklaerung", title: "Beispiel & Erklärung", headings: /beispiel und erklarung|beispiel und erlauterung|ejemplo|aclaracion/i,
+    rule: "Por ejemplo führt ein Beispiel ein; es decir und o sea formulieren eine Aussage anders oder erläutern sie. O sea ist besonders umgangssprachlich.",
+    rows: [["por ejemplo", "zum Beispiel"], ["es decir / o sea / esto es", "das heißt; also"], ["en otras palabras", "mit anderen Worten"]],
+    example: ["Me gustan ciudades como Bogotá y Medellín, por ejemplo.", "Ich mag zum Beispiel Städte wie Bogotá und Medellín."]
+  },
+  {
+    id: "betonung", title: "Betonung & Einordnung", headings: /betonung|enfasis|einordnung/i,
+    rule: "De hecho bekräftigt oder ergänzt eine Aussage; en realidad korrigiert häufig eine Annahme. Sobre todo hebt etwas besonders hervor.",
+    rows: [["de hecho / en efecto", "tatsächlich; in der Tat"], ["en realidad", "eigentlich; in Wirklichkeit"], ["sobre todo / especialmente", "vor allem; besonders"], ["claro que", "natürlich; klar"]],
+    example: ["De hecho, ya fui a Colombia el año pasado.", "Tatsächlich war ich letztes Jahr schon in Kolumbien."]
+  },
+  {
+    id: "bedingung", title: "Bedingung", headings: /bedingung|condicion/i,
+    rule: "Für eine reale oder offene Bedingung: si + Präsens; im Hauptsatz kann Präsens oder Futuro simple stehen. A menos que steht mit Subjuntivo.",
+    rows: [["si", "wenn; falls"], ["siempre que + Subjuntivo", "vorausgesetzt, dass"], ["a menos que + Subjuntivo", "es sei denn, dass"]],
+    example: ["Si tengo tiempo, escucharé un pódcast.", "Wenn ich Zeit habe, werde ich einen Podcast hören."]
+  }
+];
+
 const grammarTopics = [
   {
     id: "marcadores-tiempo", number: "01", title: "Zeitmarker & zeitliche Einordnung", category: "tenses",
@@ -1053,15 +1126,66 @@ function renderAnchorPhrases() {
   document.querySelector("#anchor-phrase-empty").classList.toggle("hidden", matches.length > 0);
 }
 
+function getConnectorSections() {
+  const sections = connectorSections.map((section) => ({ ...section, rows: section.rows.map((row) => [...row]) }));
+  const known = new Set(sections.flatMap((section) => section.rows.flatMap(([terms]) =>
+    terms.split(/\s*\/\s*/).map((term) => normalizedText(term.replace(/\s*\+.*/, "").trim()))
+  )));
+  let currentSection = null;
+  let currentFile = null;
+  for (const note of state.grammarNotes.filter((item) => item.topicId === "konnektoren")) {
+    if (note.fileName !== currentFile) currentSection = null;
+    currentFile = note.fileName;
+    for (const rawLine of note.text.split(/\r?\n/)) {
+      const line = rawLine.trim().replace(/^#{1,6}\s*/, "");
+      if (!line) continue;
+      const pair = line.match(/^([^=]{1,60})\s+=\s+(.{1,100})$/);
+      if (pair && currentSection) {
+        const terms = pair[1].trim();
+        const translation = pair[2].trim();
+        if (/[.!?¿¡+:]/.test(terms)) continue;
+        const keys = terms.split(/\s*\/\s*/).map((term) => normalizedText(term.trim()));
+        if (keys.some((key) => known.has(key))) continue;
+        keys.forEach((key) => known.add(key));
+        currentSection.rows.push([terms, translation]);
+        continue;
+      }
+      if (line.length <= 60 && !/[.!?¿¡=]/.test(line)) {
+        const heading = normalizedText(line);
+        const match = sections.find((section) => section.headings.test(heading));
+        if (match) currentSection = match;
+      }
+    }
+  }
+  return sections;
+}
+
+function renderConnectorSections(sections, query) {
+  return `<div class="connector-overview">${sections.map((section) => {
+    const text = `${section.title} ${section.rule} ${section.rows.flat().join(" ")} ${section.example.join(" ")}`.toLocaleLowerCase("de");
+    const table = { title: "Spanisch und Bedeutung", headers: ["Spanisch", "Deutsch"], rows: section.rows };
+    return `<details class="connector-section"${query && text.includes(query) ? " open" : ""}>
+      <summary>${escapeHTML(section.title)}</summary>
+      <div class="connector-section-body">
+        <p><b>Wann und wie?</b> ${escapeHTML(section.rule)}</p>
+        ${renderConjugationTable(table)}
+        <div class="grammar-example"><strong>${escapeHTML(section.example[0])}</strong><span>${escapeHTML(section.example[1])}</span></div>
+      </div>
+    </details>`;
+  }).join("")}</div>`;
+}
+
 function renderGrammar() {
   const query = document.querySelector("#grammar-search").value.trim().toLocaleLowerCase("de");
   const courseTopics = new Set(state.grammarNotes.map((note) => note.topicId));
   const tenseNotes = getTenseCourseNotes();
+  const connectors = getConnectorSections();
   const topics = grammarTopics.filter((topic) => {
     const matchesFilter = grammarFilter === "all" || topic.category === grammarFilter;
     const notes = state.grammarNotes.filter((note) => note.topicId === topic.id);
     const forms = (topic.forms || []).map(tenseFormSearchText).join(" ");
-    const content = `${topic.title} ${topic.subtitle} ${topic.rule} ${topic.examples.flat().join(" ")} ${topic.tip} ${topic.guidance || ""} ${topic.roadmap || ""} ${forms} ${notes.map((note) => note.text).join(" ")}`.toLocaleLowerCase("de");
+    const connectorContent = topic.id === "konnektoren" ? connectors.map((section) => `${section.title} ${section.rule} ${section.rows.flat().join(" ")} ${section.example.join(" ")}`).join(" ") : "";
+    const content = `${topic.title} ${topic.subtitle} ${topic.rule} ${topic.examples.flat().join(" ")} ${topic.tip} ${topic.guidance || ""} ${topic.roadmap || ""} ${forms} ${connectorContent} ${notes.map((note) => note.text).join(" ")}`.toLocaleLowerCase("de");
     return matchesFilter && content.includes(query);
   });
   const revealResults = Boolean(query) || grammarFilter !== "all";
@@ -1082,13 +1206,13 @@ function renderGrammar() {
             { ...form, courseNotes: tenseNotes.sections.get(form.id) || [] },
             Boolean(query) && tenseFormSearchText(form).toLocaleLowerCase("de").includes(query)
           )).join("")}
-          <div class="grammar-examples">${topic.examples.map(([example, translation]) => `<div class="grammar-example"><strong>${example}</strong><span>${escapeHTML(translation)}</span></div>`).join("")}</div>
+          ${topic.id === "konnektoren" ? renderConnectorSections(connectors, query) : `<div class="grammar-examples">${topic.examples.map(([example, translation]) => `<div class="grammar-example"><strong>${example}</strong><span>${escapeHTML(translation)}</span></div>`).join("")}</div>`}
           <div class="grammar-tip">${escapeHTML(topic.tip)}</div>
           ${topic.guidance ? `<div class="grammar-guidance"><b>Regionale Einordnung</b><p>${escapeHTML(topic.guidance)}</p></div>` : ""}
           ${topic.roadmap ? `<div class="grammar-roadmap"><b>Reihenfolge zum Nachholen</b><p>${escapeHTML(topic.roadmap)}</p></div>` : ""}
           ${topic.id === "pasados" ? renderTenseCourseNotes(tenseNotes.overview) : ""}
           ${topic.id === "futuro-perifrastico" ? renderTenseCourseNotes(tenseNotes.futureOverview) : ""}
-          ${["marcadores-tiempo", "pasados", "perfecto", "pasado-pluscuamperfecto", "presente", "regelmaessige-verben", "futuro-simple", "futuro-perifrastico", "presente-futuro", "futuro-compuesto"].includes(topic.id) ? "" : renderGrammarNotes(topic.id)}
+          ${["marcadores-tiempo", "pasados", "perfecto", "pasado-pluscuamperfecto", "presente", "regelmaessige-verben", "futuro-simple", "futuro-perifrastico", "presente-futuro", "futuro-compuesto"].includes(topic.id) ? "" : renderGrammarNotes(topic.id, topic.id === "konnektoren")}
         </div>
       </details>`).join("");
     return `<section class="grammar-theme">
@@ -1106,14 +1230,14 @@ function renderGrammar() {
   document.querySelector("#grammar-empty").classList.toggle("hidden", topics.length > 0);
 }
 
-function renderGrammarNotes(topicId) {
+function renderGrammarNotes(topicId, originalOnly = false) {
   const notes = state.grammarNotes.filter((note) => note.topicId === topicId);
   if (!notes.length) return "";
   const lines = notes.flatMap((note) => note.text.split(/\r?\n/)).map((line) => line.trim()).filter(Boolean);
   const sources = [...new Set(notes.map((note) => note.fileName).filter(Boolean))];
   return `<details class="imported-note">
-    <summary>Deine Unterrichtsnotizen ansehen (${lines.length})</summary>
-    <h4>Dein Grammatikblock aus dem Unterricht</h4>
+    <summary>${originalOnly ? "Originalimport ansehen (nicht vollständig ausgewertet)" : `Deine Unterrichtsnotizen ansehen (${lines.length})`}</summary>
+    <h4>${originalOnly ? "Originalmaterial zur Kontrolle" : "Dein Grammatikblock aus dem Unterricht"}</h4>
     ${renderGrammarText(lines)}
     ${sources.length ? `<details class="note-sources"><summary>Quellen</summary><p>${sources.map(escapeHTML).join(", ")}</p></details>` : ""}
   </details>`;

@@ -273,6 +273,14 @@ h1 em { color: #658474; font-weight: 500; }
 .grammar-table tbody th { color: #53665a; font-weight: 600; }
 .grammar-table tbody td { color: #67756b; }
 .grammar-table tr:last-child > * { border-bottom: 0; }
+.connector-overview { display: grid; gap: 7px; margin-top: 12px; }
+.connector-section { border: 1px solid #e4e9e1; border-radius: 7px; background: #f9fbf8; }
+.connector-section > summary { padding: 11px; color: #35523e; font-size: 11px; font-weight: 700; cursor: pointer; }
+.connector-section-body { padding: 0 11px 11px; color: #4a5d50; font-size: 10px; line-height: 1.65; }
+.connector-section-body > p { margin: 0; }
+.connector-section-body .grammar-table { width: 100%; table-layout: fixed; }
+.connector-section-body .grammar-table th, .connector-section-body .grammar-table td { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.connector-section-body .grammar-example { margin-top: 10px; }
 .grammar-footnote { margin-top: 17px; color: #999f98; font-size: 9px; line-height: 1.6; }
 .toast { position: fixed; z-index: 5; right: 25px; bottom: 24px; max-width: calc(100vw - 40px); padding: 12px 16px; border-radius: 8px; background: #204d40; color: #fff; box-shadow: 0 8px 24px #172f2626; font-size: 11px; }
 

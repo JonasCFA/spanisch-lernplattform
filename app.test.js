@@ -206,6 +206,47 @@ test("places preferences and feelings in their own grammar block", async () => {
   assert.match(html, /A ustedes les/);
 });
 
+test("presents connectors as function-based learning tables with concise examples", () => {
+  const a = app();
+  a.execute("renderGrammar()");
+  const html = a.document.querySelector("#grammar-grid").innerHTML;
+  for (const phrase of [
+    "Reihenfolge &amp; Zeit", "Ursache · Warum?", "Folge &amp; Ergebnis", "Gegensatz",
+    "Einräumung · Trotz allem", "Zweck · Wozu?", "Bedingung", "Spanisch und Bedeutung",
+    "debido a / a causa de", "de ahí que + Subjuntivo", "para que + Subjuntivo",
+    "Llegué tarde porque había tráfico.", "Aunque llovía, salimos."
+  ]) assert.ok(html.includes(phrase), phrase);
+  assert.equal((html.match(/class="connector-section"/g) || []).length, 10);
+  a.document.querySelector("#grammar-search").value = "de ahí que";
+  a.execute("renderGrammar()");
+  const search = a.document.querySelector("#grammar-grid").innerHTML;
+  assert.match(search, /<details class="grammar-theme-panel" open>/);
+  assert.match(search, /<details class="connector-section" open>\s*<summary>Folge/);
+});
+
+test("integrates explicit imported connectors by category without discarding other notes", async () => {
+  const a = app({ learningVersion: 3, words: [], grammarNotes: [
+    { topicId: "konnektoren", fileName: "alt.txt", text: "Reihenfolge und Zeit" },
+    { topicId: "konnektoren", fileName: "alt.txt", text: "posteriormente = später" },
+    { topicId: "konnektoren", fileName: "alt.txt", text: "Weitere persönliche Erklärung bleibt erhalten." }
+  ] });
+  await a.context.importWords({ name: "kurs.txt", text: async () => "# Conectores\n## Ursache: Causa\nporque = weil\npuesto que = da\nmerced a = dank\n## Folge und Ergebnis\npor eso = deshalb\nasí pues = folglich\n## Gegensatz\nsin embargo = jedoch\n" });
+  const sections = a.execute("getConnectorSections()");
+  const section = (id) => sections.find((item) => item.id === id);
+  assert.ok(section("zeit").rows.some((row) => row[0] === "posteriormente"));
+  assert.ok(section("ursache").rows.some((row) => row[0] === "merced a"));
+  assert.ok(section("folge").rows.some((row) => row[0] === "así pues"));
+  assert.equal(section("ursache").rows.filter((row) => row[0] === "porque").length, 1);
+  assert.equal(section("gegensatz").rows.filter((row) => row[0] === "sin embargo").length, 0);
+  const html = a.document.querySelector("#grammar-grid").innerHTML;
+  assert.match(html, /Originalimport ansehen \(nicht vollständig ausgewertet\)/);
+  assert.match(html, /Weitere persönliche Erklärung bleibt erhalten/);
+  assert.equal(a.execute("state.grammarNotes.some(note => note.text.includes('Weitere persönliche Erklärung'))"), true);
+  a.document.querySelector("#grammar-search").value = "merced a";
+  a.execute("renderGrammar()");
+  assert.match(a.document.querySelector("#grammar-grid").innerHTML, /<details class="connector-section" open>\s*<summary>Ursache/);
+});
+
 test("imports Colombian tense lesson into coherent marker and past-tense blocks", async () => {
   const a = app();
   const text = readFileSync(`${__dirname}/../clase3-import.txt`, "utf8");
