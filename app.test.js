@@ -232,7 +232,7 @@ test("integrates explicit imported connectors by category without discarding oth
     { topicId: "konnektoren", fileName: "alt.txt", text: "Weitere persönliche Erklärung bleibt erhalten." }
   ] });
   await a.context.importWords({ name: "kurs.txt", text: async () => "# Conectores\n## Ursache: Causa\nporque = weil\npuesto que = da\nmerced a = dank\n## Folge und Ergebnis\npor eso = deshalb\nasí pues = folglich\n## Gegensatz\nsin embargo = jedoch\n" });
-  const sections = a.execute("getConnectorSections()");
+  const sections = a.execute("getConnectorSections().sections");
   const section = (id) => sections.find((item) => item.id === id);
   assert.ok(section("zeit").rows.some((row) => row[0] === "posteriormente"));
   assert.ok(section("ursache").rows.some((row) => row[0] === "merced a"));
@@ -317,7 +317,7 @@ test("integrates lesson notes into the matching tense forms instead of a separat
   assert.match(html, /class="course-integration"/);
 });
 
-test("structures course notes across grammar topics and keeps extra examples accessible", async () => {
+test("structures course notes across grammar topics and keeps all distinct examples visible", async () => {
   const a = app();
   await a.context.importWords({ name: "artikel.txt", text: async () => "# Artículos definidos\nDer Artikel steht vor dem Nomen.\nel = maskulin\nla = feminin\n## Beispiele\nEl libro es nuevo.\nLa casa es grande.\nLos perros son pequeños.\n" });
   const html = a.document.querySelector("#grammar-grid").innerHTML;
@@ -326,23 +326,86 @@ test("structures course notes across grammar topics and keeps extra examples acc
   assert.match(articleCard, /Der Artikel steht vor dem Nomen/);
   assert.match(articleCard, /<th scope="row">el<\/th><td>maskulin<\/td>/);
   assert.match(articleCard, /<th scope="row">la<\/th><td>feminin<\/td>/);
-  assert.match(articleCard, /<summary>Weitere Beispiele \(1\)<\/summary>/);
+  assert.doesNotMatch(articleCard, /Weitere Beispiele/);
   assert.match(articleCard, /Los perros son pequeños/);
   assert.match(articleCard, /Vollständigen Import zur Kontrolle ansehen/);
   a.document.querySelector("#grammar-search").value = "Los perros son pequeños";
   a.execute("renderGrammar()");
   const search = a.document.querySelector("#grammar-grid").innerHTML;
-  assert.match(search, /<details class="course-extra-examples" open>/);
+  assert.match(search, /<div class="course-examples">[\s\S]*Los perros son pequeños/);
 });
 
-test("finds imported tense examples in their actual form and opens extra examples", async () => {
+test("finds imported tense examples in their actual form", async () => {
   const a = app();
   await a.context.importWords({ name: "kurs.txt", text: async () => "# Pasado continuo\n## Beispiele\nEstaba leyendo.\nEstaba caminando.\nEstaba cocinando en casa.\n" });
   a.document.querySelector("#grammar-search").value = "Estaba cocinando en casa";
   a.execute("renderGrammar()");
   const html = a.document.querySelector("#grammar-grid").innerHTML;
   assert.match(html, /<details class="tense-form" open>\s*<summary><span>Pasado continuo/);
-  assert.match(html, /<details class="course-extra-examples" open>/);
+  assert.match(html, /<div class="course-examples">[\s\S]*Estaba cocinando en casa/);
+});
+
+test("recognizes unheaded examples without hiding contrasting uses or treating rules as sentences", () => {
+  const a = app();
+  a.context.lines = [
+    "Regla de oro: imperfecto von estar + Gerundium.",
+    "Die Verlaufsform beschreibt einen Vorgang in der Vergangenheit.",
+    "Estaba estudiando cuando me llamaste.",
+    "Mientras tú dormías, él estaba leyendo un libro.",
+    "Anoche a las ocho, estábamos viendo una película.",
+    "¿Estabas trabajando?",
+    "No estaba durmiendo.",
+    "Estaba estudiando cuando me llamaste."
+  ];
+  const html = a.execute("renderStructuredCourseNotes(lines)");
+  const rules = html.split('<div class="course-rules">')[1].split("</div>")[0];
+  const examples = html.split('<div class="course-examples">')[1].split('<details class="course-original">')[0];
+  assert.match(rules, /Die Verlaufsform beschreibt/);
+  assert.doesNotMatch(rules, /Estaba estudiando/);
+  for (const phrase of ["Estaba estudiando cuando", "Mientras tú dormías", "Anoche a las ocho", "¿Estabas trabajando?", "No estaba durmiendo"]) {
+    assert.ok(examples.includes(phrase), phrase);
+  }
+  assert.equal((examples.match(/Estaba estudiando cuando/g) || []).length, 1);
+});
+
+test("keeps the continuous-past lesson together despite mentions of other tenses", async () => {
+  const a = app();
+  const lesson = readFileSync(`${__dirname}/../clase4-import.txt`, "utf8");
+  await a.context.importWords({ name: "clase4.txt", text: async () => lesson });
+  const lines = Array.from(a.execute('getTenseCourseNotes().sections.get("continuo") || []'));
+  assert.ok(lines.some((line) => line.includes("Indefinido unterbrochen")), lines.join("\n"));
+  assert.ok(lines.some((line) => line.includes("Mientras tú dormías")), lines.join("\n"));
+  assert.ok(lines.some((line) => line.includes("Anoche a las ocho")), lines.join("\n"));
+  a.context.lines = lines;
+  const html = a.execute("renderStructuredCourseNotes(lines)");
+  const examples = html.split('<div class="course-examples">')[1].split('<details class="course-original">')[0];
+  assert.match(examples, /Mientras tú dormías/);
+  assert.match(examples, /Anoche a las ocho/);
+});
+
+test("does not assign connectors after an unknown heading and preserves legacy notes", () => {
+  const a = app({ learningVersion: 3, words: [], grammarNotes: [
+    { topicId: "konnektoren", fileName: "alt.txt", text: "Causa" },
+    { topicId: "konnektoren", fileName: "alt.txt", text: "merced a = dank" },
+    { topicId: "konnektoren", fileName: "alt.txt", text: "Unbekannte Kategorie:" },
+    { topicId: "konnektoren", fileName: "alt.txt", text: "supongamos = nehmen wir an" },
+    { topicId: "konnektoren", fileName: "alt.txt", text: "Causa y consecuencia" },
+    { topicId: "konnektoren", fileName: "alt.txt", text: "otro = ein anderer" },
+    { topicId: "konnektoren", fileName: "alt.txt", text: "Gegensatz" },
+    { topicId: "konnektoren", fileName: "alt.txt", text: "contrariamente = gegenteilig" }
+  ] });
+  const { sections, unassigned } = a.execute("getConnectorSections()");
+  assert.ok(sections.find((section) => section.id === "ursache").rows.some((row) => row[0] === "merced a"));
+  assert.ok(sections.find((section) => section.id === "gegensatz").rows.some((row) => row[0] === "contrariamente"));
+  assert.ok(!sections.some((section) => section.rows.some((row) => row[0] === "supongamos")));
+  assert.ok(unassigned.includes("supongamos = nehmen wir an"));
+  assert.ok(unassigned.includes("otro = ein anderer"));
+  assert.ok(!sections.some((section) => section.rows.some((row) => row[0] === "otro")));
+  a.execute("renderGrammar()");
+  assert.match(a.document.querySelector("#grammar-grid").innerHTML, /Nicht eindeutig zugeordnet \(2\)/);
+  a.document.querySelector("#grammar-search").value = "supongamos";
+  a.execute("renderGrammar()");
+  assert.match(a.document.querySelector("#grammar-grid").innerHTML, /<details class="connector-section" open><summary>Nicht eindeutig zugeordnet/);
 });
 
 test("shows forms as theme cards with regular tables, irregular forms, and usage guidance", () => {

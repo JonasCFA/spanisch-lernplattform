@@ -1079,10 +1079,11 @@ function getTenseCourseNotes() {
     for (const rawLine of note.text.split(/\r?\n/)) {
       const line = rawLine.trim();
       if (!line) continue;
-      const headingSection = tenseNoteSection(line);
+      const isHeading = line.length < 90 && !/[.!?¿¡,;]/.test(line) && !/:\s*\S/.test(line);
+      const headingSection = isHeading ? tenseNoteSection(line) : null;
       if (headingSection) {
         currentSection = headingSection;
-        if (line.length < 90 && !/[.!?]/.test(line)) continue;
+        continue;
       }
       const section = note.topicId === "marcadores-tiempo"
         ? tenseMarkerSection(line, headingSection || currentSection)
@@ -1096,6 +1097,14 @@ function getTenseCourseNotes() {
     }
   }
   return { sections, overview, futureOverview };
+}
+
+function isCourseExample(line) {
+  const text = normalizedText(line.replace(/^\d+[.)]\s*/, "").replace(/\s*\([^)]*\)/g, ""));
+  if (/\b(?:der|die|das|ein|eine|einer|einem|einen|ist|sind|wird|werden|im|mit|bei|nicht|regel|formel|bildung|verwendung|verbstamm|hauptverb|hilfsverb)\b/.test(text)) return false;
+  return /^(?:¿|¡)/.test(line) ||
+    /^(?:ejemplo|beispiel)\s*:/.test(text) ||
+    /^(?:yo|tu|el|ella|usted|nosotros|nosotras|ellos|ellas|ustedes|me|te|se|nos|no|cuando|mientras|ayer|anoche|hoy|manana|ahora|si|aunque|para|despues|antes|de repente|la|las|los|un|una|estaba|estabas|estabamos|estaban|habia|hice|llegue|comi|sali|sono|voy|vamos|he|has|ha|hemos|han)\s+\S/.test(text);
 }
 
 function renderStructuredCourseNotes(lines, query = "", sources = []) {
@@ -1122,23 +1131,23 @@ function renderStructuredCourseNotes(lines, query = "", sources = []) {
     if (exampleMode && /^(verwendung|bildung|unregelmassige|regelmassige|regla de oro|formel|typische zeitbezuge|wann wahle ich|vergleich der)/.test(heading)) {
       exampleMode = false;
     }
-    if (exampleMode) {
+    const pair = line.match(/^([^=→]{1,60})\s+(?:=|→)\s+([^=→]{1,100})$/) ||
+      line.match(/^((?:yo|tú|él|ella|usted|nosotros|nosotras|ellos|ellas|ustedes)(?:\s*\/\s*(?:yo|tú|él|ella|usted|nosotros|nosotras|ellos|ellas|ustedes))*)\s*:\s*([^:]{1,60})$/i);
+    if (pair && (!isCourseExample(pair[1]) || pair[1].includes("/") || pair[1].trim().split(/\s+/).length <= 2)) {
+      rows.push([pair[1].trim(), pair[2].trim()]);
+      continue;
+    }
+    if (isCourseExample(line) || (exampleMode && !/^(?:regla|formel|bildung|verwendung|hinweis|wichtig|regelmassige|unregelmassige)\b/.test(heading))) {
       examples.push(line);
       continue;
     }
-    const pair = line.match(/^([^=→]{1,60})\s+(?:=|→)\s+([^=→]{1,100})$/);
-    if (pair) rows.push([pair[1].trim(), pair[2].trim()]);
-    else rules.push(line);
+    rules.push(line);
   }
-  const shownExamples = examples.slice(0, 2);
-  const extraExamples = examples.slice(2);
-  const extraMatchesQuery = query && extraExamples.some((line) => line.toLocaleLowerCase("de").includes(query));
   const table = rows.length ? renderConjugationTable({ title: "Formen und Bedeutung", headers: ["Ausdruck / Form", "Bedeutung / Form"], rows }) : "";
   return `<div class="course-integration">
     ${rules.length ? `<div class="course-rules">${rules.map((line) => `<p>${escapeHTML(line)}</p>`).join("")}</div>` : ""}
     ${table}
-    ${shownExamples.length ? `<div class="course-examples"><b>Beispiele</b>${shownExamples.map((line) => `<div class="grammar-example"><strong>${escapeHTML(line)}</strong></div>`).join("")}</div>` : ""}
-    ${extraExamples.length ? `<details class="course-extra-examples"${extraMatchesQuery ? " open" : ""}><summary>Weitere Beispiele (${extraExamples.length})</summary>${extraExamples.map((line) => `<div class="grammar-example"><strong>${escapeHTML(line)}</strong></div>`).join("")}</details>` : ""}
+    ${examples.length ? `<div class="course-examples"><b>Beispiele</b>${examples.map((line) => `<div class="grammar-example"><strong>${escapeHTML(line)}</strong></div>`).join("")}</div>` : ""}
     <details class="course-original"><summary>Vollständigen Import zur Kontrolle ansehen</summary>
       ${renderGrammarText(unique)}
       ${sources.length ? `<p>Quellen: ${sources.map(escapeHTML).join(", ")}</p>` : ""}
@@ -1174,6 +1183,7 @@ function renderAnchorPhrases() {
 
 function getConnectorSections() {
   const sections = connectorSections.map((section) => ({ ...section, rows: section.rows.map((row) => [...row]) }));
+  const unassigned = [];
   const known = new Set(sections.flatMap((section) => section.rows.flatMap(([terms]) =>
     terms.split(/\s*\/\s*/).map((term) => normalizedText(term.replace(/\s*\+.*/, "").trim()))
   )));
@@ -1186,27 +1196,30 @@ function getConnectorSections() {
       const line = rawLine.trim().replace(/^#{1,6}\s*/, "");
       if (!line) continue;
       const pair = line.match(/^([^=]{1,60})\s+=\s+(.{1,100})$/);
-      if (pair && currentSection) {
+      if (pair) {
         const terms = pair[1].trim();
         const translation = pair[2].trim();
-        if (/[.!?¿¡+:]/.test(terms)) continue;
+        if (!currentSection || /[.!?¿¡+:]/.test(terms)) {
+          unassigned.push(line);
+          continue;
+        }
         const keys = terms.split(/\s*\/\s*/).map((term) => normalizedText(term.trim()));
         if (keys.some((key) => known.has(key))) continue;
         keys.forEach((key) => known.add(key));
         currentSection.rows.push([terms, translation]);
         continue;
       }
-      if (line.length <= 60 && !/[.!?¿¡=]/.test(line)) {
-        const heading = normalizedText(line);
-        const match = sections.find((section) => section.headings.test(heading));
-        if (match) currentSection = match;
-      }
+      const heading = normalizedText(line);
+      const matches = line.length <= 60 && !/[.!?¿¡=]/.test(line)
+        ? sections.filter((section) => new RegExp(`\\b(?:${section.headings.source})\\b`, "i").test(heading))
+        : [];
+      currentSection = matches.length === 1 && heading.search(matches[0].headings) === 0 ? matches[0] : null;
     }
   }
-  return sections;
+  return { sections, unassigned: [...new Set(unassigned)] };
 }
 
-function renderConnectorSections(sections, query) {
+function renderConnectorSections({ sections, unassigned }, query) {
   return `<div class="connector-overview">${sections.map((section) => {
     const text = `${section.title} ${section.rule} ${section.rows.flat().join(" ")} ${section.example.join(" ")}`.toLocaleLowerCase("de");
     const table = { title: "Spanisch und Bedeutung", headers: ["Spanisch", "Deutsch"], rows: section.rows };
@@ -1218,7 +1231,9 @@ function renderConnectorSections(sections, query) {
         <div class="grammar-example"><strong>${escapeHTML(section.example[0])}</strong><span>${escapeHTML(section.example[1])}</span></div>
       </div>
     </details>`;
-  }).join("")}</div>`;
+  }).join("")}
+    ${unassigned.length ? `<details class="connector-section"${query && unassigned.some((line) => line.toLocaleLowerCase("de").includes(query)) ? " open" : ""}><summary>Nicht eindeutig zugeordnet (${unassigned.length})</summary><div class="connector-section-body"><p>Bitte die Zuordnung anhand des Originalimports prüfen.</p>${unassigned.map((line) => `<p>${escapeHTML(line)}</p>`).join("")}</div></details>` : ""}
+  </div>`;
 }
 
 function renderGrammar() {
@@ -1230,7 +1245,7 @@ function renderGrammar() {
     const matchesFilter = grammarFilter === "all" || topic.category === grammarFilter;
     const notes = state.grammarNotes.filter((note) => note.topicId === topic.id);
     const forms = (topic.forms || []).map((form) => `${tenseFormSearchText(form)} ${(tenseNotes.sections.get(form.id) || []).join(" ")}`).join(" ");
-    const connectorContent = topic.id === "konnektoren" ? connectors.map((section) => `${section.title} ${section.rule} ${section.rows.flat().join(" ")} ${section.example.join(" ")}`).join(" ") : "";
+    const connectorContent = topic.id === "konnektoren" ? connectors.sections.map((section) => `${section.title} ${section.rule} ${section.rows.flat().join(" ")} ${section.example.join(" ")}`).join(" ") : "";
     const content = `${topic.title} ${topic.subtitle} ${topic.rule} ${topic.examples.flat().join(" ")} ${topic.tip} ${topic.guidance || ""} ${topic.roadmap || ""} ${forms} ${connectorContent} ${notes.map((note) => note.text).join(" ")}`.toLocaleLowerCase("de");
     return matchesFilter && content.includes(query);
   });
