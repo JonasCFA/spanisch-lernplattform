@@ -281,6 +281,15 @@ h1 em { color: #658474; font-weight: 500; }
 .connector-section-body .grammar-table { width: 100%; table-layout: fixed; }
 .connector-section-body .grammar-table th, .connector-section-body .grammar-table td { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .connector-section-body .grammar-example { margin-top: 10px; }
+.course-integration { margin-top: 12px; color: #4a5d50; font-size: 10px; line-height: 1.65; }
+.course-rules p { margin: 6px 0; }
+.course-integration .grammar-table { width: 100%; table-layout: fixed; }
+.course-integration .grammar-table th, .course-integration .grammar-table td { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.course-examples { display: grid; gap: 7px; margin-top: 10px; }
+.course-original, .course-extra-examples { margin-top: 10px; color: #526a58; font-size: 10px; }
+.course-original summary, .course-extra-examples summary { cursor: pointer; }
+.course-extra-examples .grammar-example { margin-top: 7px; }
+.course-original p, .course-original ul { white-space: pre-wrap; overflow-wrap: anywhere; }
 .grammar-footnote { margin-top: 17px; color: #999f98; font-size: 9px; line-height: 1.6; }
 .toast { position: fixed; z-index: 5; right: 25px; bottom: 24px; max-width: calc(100vw - 40px); padding: 12px 16px; border-radius: 8px; background: #204d40; color: #fff; box-shadow: 0 8px 24px #172f2626; font-size: 11px; }
 

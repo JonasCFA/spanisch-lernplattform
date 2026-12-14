@@ -1017,14 +1017,14 @@ function tenseFormSearchText(form) {
   return `${form.title} ${form.usage} ${form.formation} ${form.example} ${form.translation} ${form.tables.flatMap((table) => [table.title, ...table.headers, ...table.rows.flat()]).join(" ")}`;
 }
 
-function renderTenseForm(form, open = false) {
+function renderTenseForm(form, open = false, query = "") {
   return `<details class="tense-form"${open ? " open" : ""}>
     <summary><span>${escapeHTML(form.title)}</span><small>${escapeHTML(form.usage)}</small><span class="grammar-chevron">⌄</span></summary>
     <div class="tense-form-body">
       <p><b>Regla de oro · Wann und warum?</b> ${escapeHTML(form.usage)}</p>
       <p><b>Formel · Bildung:</b> ${escapeHTML(form.formation)}</p>
       ${form.tables.map(renderConjugationTable).join("")}
-      ${renderTenseCourseNotes(form.courseNotes)}
+      ${renderTenseCourseNotes(form.courseNotes, query)}
       <div class="grammar-example"><strong>${escapeHTML(form.example)}</strong><span>${escapeHTML(form.translation)}</span></div>
     </div>
   </details>`;
@@ -1098,10 +1098,56 @@ function getTenseCourseNotes() {
   return { sections, overview, futureOverview };
 }
 
-function renderTenseCourseNotes(lines = []) {
-  return lines.length
-    ? `<div class="tense-course-notes"><h5>Aus deinen Unterrichtsstunden</h5>${renderGrammarText(lines)}</div>`
-    : "";
+function renderStructuredCourseNotes(lines, query = "", sources = []) {
+  const unique = [];
+  const seen = new Set();
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    const key = normalizedText(line);
+    if (!line || seen.has(key)) continue;
+    seen.add(key);
+    unique.push(line);
+  }
+  if (!unique.length) return "";
+  const rules = [];
+  const rows = [];
+  const examples = [];
+  let exampleMode = false;
+  for (const line of unique) {
+    const heading = normalizedText(line).replace(/[:.]\s*$/, "");
+    if (/^(beispiele(?: aus dem unterricht)?|ejemplos|ubungen(?: mit losungen)?|ejercicios(?: con soluciones)?)$/.test(heading)) {
+      exampleMode = true;
+      continue;
+    }
+    if (exampleMode && /^(verwendung|bildung|unregelmassige|regelmassige|regla de oro|formel|typische zeitbezuge|wann wahle ich|vergleich der)/.test(heading)) {
+      exampleMode = false;
+    }
+    if (exampleMode) {
+      examples.push(line);
+      continue;
+    }
+    const pair = line.match(/^([^=→]{1,60})\s+(?:=|→)\s+([^=→]{1,100})$/);
+    if (pair) rows.push([pair[1].trim(), pair[2].trim()]);
+    else rules.push(line);
+  }
+  const shownExamples = examples.slice(0, 2);
+  const extraExamples = examples.slice(2);
+  const extraMatchesQuery = query && extraExamples.some((line) => line.toLocaleLowerCase("de").includes(query));
+  const table = rows.length ? renderConjugationTable({ title: "Formen und Bedeutung", headers: ["Ausdruck / Form", "Bedeutung / Form"], rows }) : "";
+  return `<div class="course-integration">
+    ${rules.length ? `<div class="course-rules">${rules.map((line) => `<p>${escapeHTML(line)}</p>`).join("")}</div>` : ""}
+    ${table}
+    ${shownExamples.length ? `<div class="course-examples"><b>Beispiele</b>${shownExamples.map((line) => `<div class="grammar-example"><strong>${escapeHTML(line)}</strong></div>`).join("")}</div>` : ""}
+    ${extraExamples.length ? `<details class="course-extra-examples"${extraMatchesQuery ? " open" : ""}><summary>Weitere Beispiele (${extraExamples.length})</summary>${extraExamples.map((line) => `<div class="grammar-example"><strong>${escapeHTML(line)}</strong></div>`).join("")}</details>` : ""}
+    <details class="course-original"><summary>Vollständigen Import zur Kontrolle ansehen</summary>
+      ${renderGrammarText(unique)}
+      ${sources.length ? `<p>Quellen: ${sources.map(escapeHTML).join(", ")}</p>` : ""}
+    </details>
+  </div>`;
+}
+
+function renderTenseCourseNotes(lines = [], query = "") {
+  return renderStructuredCourseNotes(lines, query);
 }
 
 function renderAnchorPhrases() {
@@ -1183,7 +1229,7 @@ function renderGrammar() {
   const topics = grammarTopics.filter((topic) => {
     const matchesFilter = grammarFilter === "all" || topic.category === grammarFilter;
     const notes = state.grammarNotes.filter((note) => note.topicId === topic.id);
-    const forms = (topic.forms || []).map(tenseFormSearchText).join(" ");
+    const forms = (topic.forms || []).map((form) => `${tenseFormSearchText(form)} ${(tenseNotes.sections.get(form.id) || []).join(" ")}`).join(" ");
     const connectorContent = topic.id === "konnektoren" ? connectors.map((section) => `${section.title} ${section.rule} ${section.rows.flat().join(" ")} ${section.example.join(" ")}`).join(" ") : "";
     const content = `${topic.title} ${topic.subtitle} ${topic.rule} ${topic.examples.flat().join(" ")} ${topic.tip} ${topic.guidance || ""} ${topic.roadmap || ""} ${forms} ${connectorContent} ${notes.map((note) => note.text).join(" ")}`.toLocaleLowerCase("de");
     return matchesFilter && content.includes(query);
@@ -1202,17 +1248,19 @@ function renderGrammar() {
         </summary>
         <div class="grammar-card-body">
           ${topic.rule ? `<div class="grammar-rule">${topic.rule}</div>` : ""}
+          ${!topic.forms && !["konnektoren", "marcadores-tiempo"].includes(topic.id) ? renderGrammarNotes(topic.id, false, query) : ""}
           ${(topic.forms || []).map((form) => renderTenseForm(
             { ...form, courseNotes: tenseNotes.sections.get(form.id) || [] },
-            Boolean(query) && tenseFormSearchText(form).toLocaleLowerCase("de").includes(query)
+            Boolean(query) && `${tenseFormSearchText(form)} ${(tenseNotes.sections.get(form.id) || []).join(" ")}`.toLocaleLowerCase("de").includes(query),
+            query
           )).join("")}
           ${topic.id === "konnektoren" ? renderConnectorSections(connectors, query) : `<div class="grammar-examples">${topic.examples.map(([example, translation]) => `<div class="grammar-example"><strong>${example}</strong><span>${escapeHTML(translation)}</span></div>`).join("")}</div>`}
           <div class="grammar-tip">${escapeHTML(topic.tip)}</div>
           ${topic.guidance ? `<div class="grammar-guidance"><b>Regionale Einordnung</b><p>${escapeHTML(topic.guidance)}</p></div>` : ""}
           ${topic.roadmap ? `<div class="grammar-roadmap"><b>Reihenfolge zum Nachholen</b><p>${escapeHTML(topic.roadmap)}</p></div>` : ""}
-          ${topic.id === "pasados" ? renderTenseCourseNotes(tenseNotes.overview) : ""}
-          ${topic.id === "futuro-perifrastico" ? renderTenseCourseNotes(tenseNotes.futureOverview) : ""}
-          ${["marcadores-tiempo", "pasados", "perfecto", "pasado-pluscuamperfecto", "presente", "regelmaessige-verben", "futuro-simple", "futuro-perifrastico", "presente-futuro", "futuro-compuesto"].includes(topic.id) ? "" : renderGrammarNotes(topic.id, topic.id === "konnektoren")}
+          ${topic.id === "pasados" ? renderTenseCourseNotes(tenseNotes.overview, query) : ""}
+          ${topic.id === "futuro-perifrastico" ? renderTenseCourseNotes(tenseNotes.futureOverview, query) : ""}
+          ${topic.id === "konnektoren" ? renderGrammarNotes(topic.id, true, query) : ""}
         </div>
       </details>`).join("");
     return `<section class="grammar-theme">
@@ -1230,11 +1278,12 @@ function renderGrammar() {
   document.querySelector("#grammar-empty").classList.toggle("hidden", topics.length > 0);
 }
 
-function renderGrammarNotes(topicId, originalOnly = false) {
+function renderGrammarNotes(topicId, originalOnly = false, query = "") {
   const notes = state.grammarNotes.filter((note) => note.topicId === topicId);
   if (!notes.length) return "";
   const lines = notes.flatMap((note) => note.text.split(/\r?\n/)).map((line) => line.trim()).filter(Boolean);
   const sources = [...new Set(notes.map((note) => note.fileName).filter(Boolean))];
+  if (!originalOnly) return renderStructuredCourseNotes(lines, query, sources);
   return `<details class="imported-note">
     <summary>${originalOnly ? "Originalimport ansehen (nicht vollständig ausgewertet)" : `Deine Unterrichtsnotizen ansehen (${lines.length})`}</summary>
     <h4>${originalOnly ? "Originalmaterial zur Kontrolle" : "Dein Grammatikblock aus dem Unterricht"}</h4>

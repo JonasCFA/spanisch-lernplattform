@@ -167,7 +167,8 @@ test("groups existing line-by-line notes without repeating the source or changin
   const html = a.document.querySelector("#grammar-grid").innerHTML;
   const articleCard = html.split('<details class="grammar-card">').find((card) => card.includes("Artikel &amp; grammatisches Geschlecht"));
   assert.ok(articleCard);
-  assert.equal((articleCard.match(/class="imported-note"/g) || []).length, 1);
+  assert.equal((articleCard.match(/class="course-integration"/g) || []).length, 1);
+  assert.match(articleCard, /Formen und Bedeutung/);
   assert.equal((articleCard.match(/vokabel homepage\.txt/g) || []).length, 1);
   assert.match(articleCard, /El \/ los → masculino/);
   assert.match(articleCard, /La \/ las → femenino/);
@@ -313,7 +314,35 @@ test("integrates lesson notes into the matching tense forms instead of a separat
   assert.ok(formContaining("Pretérito perfecto compuesto")?.includes("ver → visto"));
   assert.doesNotMatch(html, /Deine Unterrichtsnotizen ansehen/);
   assert.doesNotMatch(html, /class="imported-note"/);
-  assert.match(html, /Aus deinen Unterrichtsstunden/);
+  assert.match(html, /class="course-integration"/);
+});
+
+test("structures course notes across grammar topics and keeps extra examples accessible", async () => {
+  const a = app();
+  await a.context.importWords({ name: "artikel.txt", text: async () => "# Artículos definidos\nDer Artikel steht vor dem Nomen.\nel = maskulin\nla = feminin\n## Beispiele\nEl libro es nuevo.\nLa casa es grande.\nLos perros son pequeños.\n" });
+  const html = a.document.querySelector("#grammar-grid").innerHTML;
+  const articleCard = html.split('<details class="grammar-card">').find((card) => card.includes("Artikel &amp; grammatisches Geschlecht"));
+  assert.ok(articleCard);
+  assert.match(articleCard, /Der Artikel steht vor dem Nomen/);
+  assert.match(articleCard, /<th scope="row">el<\/th><td>maskulin<\/td>/);
+  assert.match(articleCard, /<th scope="row">la<\/th><td>feminin<\/td>/);
+  assert.match(articleCard, /<summary>Weitere Beispiele \(1\)<\/summary>/);
+  assert.match(articleCard, /Los perros son pequeños/);
+  assert.match(articleCard, /Vollständigen Import zur Kontrolle ansehen/);
+  a.document.querySelector("#grammar-search").value = "Los perros son pequeños";
+  a.execute("renderGrammar()");
+  const search = a.document.querySelector("#grammar-grid").innerHTML;
+  assert.match(search, /<details class="course-extra-examples" open>/);
+});
+
+test("finds imported tense examples in their actual form and opens extra examples", async () => {
+  const a = app();
+  await a.context.importWords({ name: "kurs.txt", text: async () => "# Pasado continuo\n## Beispiele\nEstaba leyendo.\nEstaba caminando.\nEstaba cocinando en casa.\n" });
+  a.document.querySelector("#grammar-search").value = "Estaba cocinando en casa";
+  a.execute("renderGrammar()");
+  const html = a.document.querySelector("#grammar-grid").innerHTML;
+  assert.match(html, /<details class="tense-form" open>\s*<summary><span>Pasado continuo/);
+  assert.match(html, /<details class="course-extra-examples" open>/);
 });
 
 test("shows forms as theme cards with regular tables, irregular forms, and usage guidance", () => {
