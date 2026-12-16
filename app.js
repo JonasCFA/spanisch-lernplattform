@@ -1047,6 +1047,74 @@ function renderConjugationTable(table) {
   return `<div class="grammar-table-block"><h5>${escapeHTML(table.title)}</h5><div class="grammar-table-scroll"><table class="grammar-table"><thead><tr>${table.headers.map((header) => `<th scope="col">${escapeHTML(header)}</th>`).join("")}</tr></thead><tbody>${table.rows.map((row) => `<tr>${row.map((cell, index) => `${index === 0 ? "<th scope=\"row\">" : "<td>"}${escapeHTML(cell)}${index === 0 ? "</th>" : "</td>"}`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
 }
 
+function tensePracticeCards(form) {
+  const cards = [
+    { kind: "rules", question: `Wann verwendest du ${form.title}?`, answer: form.usage },
+    { kind: "rules", question: `Wie bildest du ${form.title}?`, answer: form.formation },
+    { kind: "rules", question: `Nenne einen Beispielsatz für ${form.title}.`, answer: `${form.example}\n${form.translation}` }
+  ];
+  for (const table of form.tables) {
+    if (table.headers[0] === "Person") {
+      for (const row of table.rows) {
+        for (let index = 1; index < table.headers.length; index += 1) {
+          const label = table.headers[index];
+          const verb = label.includes(" · ") ? label.split(" · ")[1] : label.startsWith("Beispiel mit ") ? label.slice("Beispiel mit ".length) : label === "Form" ? table.title.split(" im ")[0] : label;
+          cards.push({ kind: "forms", question: `${form.title}: ${verb} – ${row[0]}?`, answer: row[index] });
+        }
+      }
+    } else if (table.headers[0] === "Verb") {
+      for (const row of table.rows) {
+        for (let index = 1; index < table.headers.length; index += 1) {
+          cards.push({ kind: "forms", question: `${form.title}: ${row[0]} – ${table.headers[index]}?`, answer: row[index] });
+        }
+      }
+    } else if (table.headers[0] === "Infinitiv") {
+      for (const row of table.rows) {
+        const columns = table.headers[1] === "Gerundium" || table.headers[1] === "Partizip" ? [1] : table.headers.slice(1).map((_, index) => index + 1);
+        for (const index of columns) {
+          cards.push({ kind: "forms", question: `${form.title}: ${table.headers[index]} von ${row[0]}?`, answer: row[index] });
+        }
+      }
+    }
+  }
+  return cards;
+}
+
+let tensePracticeIndex = 0;
+let tensePracticeRevealed = false;
+
+function renderTensePractice() {
+  const form = Object.values(conjugationSets).find((item) => item.id === document.querySelector("#tense-practice-select").value) || conjugationSets.presente;
+  const kind = document.querySelector("#tense-practice-kind").value || "all";
+  const cards = tensePracticeCards(form).filter((card) => kind === "all" || card.kind === kind);
+  tensePracticeIndex = Math.max(0, Math.min(tensePracticeIndex, cards.length - 1));
+  const card = cards[tensePracticeIndex];
+  document.querySelector("#tense-practice-progress").textContent = `Karte ${tensePracticeIndex + 1} von ${cards.length} · ${card.kind === "rules" ? "Regel & Anwendung" : "Form"}`;
+  document.querySelector("#tense-practice-question").textContent = card.question;
+  document.querySelector("#tense-practice-answer").textContent = card.answer;
+  document.querySelector("#tense-practice-answer").classList.toggle("hidden", !tensePracticeRevealed);
+  document.querySelector("#tense-practice-reveal").classList.toggle("hidden", tensePracticeRevealed);
+  document.querySelector("#tense-practice-previous").disabled = tensePracticeIndex === 0;
+  document.querySelector("#tense-practice-next").disabled = tensePracticeIndex === cards.length - 1;
+}
+
+function initTensePractice() {
+  document.querySelector("#tense-practice-select").innerHTML = Object.values(conjugationSets).map((form) => `<option value="${escapeHTML(form.id)}">${escapeHTML(form.title)}</option>`).join("");
+  renderTensePractice();
+}
+
+function resetTensePractice() {
+  tensePracticeIndex = 0;
+  tensePracticeRevealed = false;
+  renderTensePractice();
+}
+
+function moveTensePractice(step) {
+  tensePracticeIndex += step;
+  tensePracticeRevealed = false;
+  renderTensePractice();
+}
+
 function tenseFormSearchText(form) {
   return `${form.title} ${form.usage} ${form.formation} ${form.example} ${form.translation} ${form.tables.flatMap((table) => [table.title, ...table.headers, ...table.rows.flat()]).join(" ")}`;
 }
@@ -1870,6 +1938,11 @@ document.querySelectorAll(".filter-tab[data-grammar-filter]").forEach((button) =
 document.querySelector("#vocab-search").addEventListener("input", renderVocabulary);
 document.querySelector("#grammar-search").addEventListener("input", renderGrammar);
 document.querySelector("#anchor-phrase-search").addEventListener("input", renderAnchorPhrases);
+document.querySelector("#tense-practice-select").addEventListener("change", resetTensePractice);
+document.querySelector("#tense-practice-kind").addEventListener("change", resetTensePractice);
+document.querySelector("#tense-practice-reveal").addEventListener("click", () => { tensePracticeRevealed = true; renderTensePractice(); });
+document.querySelector("#tense-practice-previous").addEventListener("click", () => moveTensePractice(-1));
+document.querySelector("#tense-practice-next").addEventListener("click", () => moveTensePractice(1));
 document.querySelector("#study-button").addEventListener("click", startReview);
 document.querySelector("#hero-action").addEventListener("click", () => {
   navigate("vocab");
@@ -1893,6 +1966,7 @@ migrateGrammarVocabulary();
 renderStats();
 renderVocabulary();
 renderGrammar();
+initTensePractice();
 renderAnchorPhrases();
 renderImportReports();
 if (needsVocabularyReset) saveState();

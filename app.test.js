@@ -586,6 +586,55 @@ test("shows forms as theme cards with regular tables, irregular forms, and usage
   assert.match(html, /class="grammar-table"/);
 });
 
+test("generates rule, example, regular, irregular and compound-form cards for each tense", () => {
+  const a = app();
+  const sets = a.execute("Object.values(conjugationSets)");
+  for (const form of sets) {
+    a.context.form = form;
+    const cards = a.execute("tensePracticeCards(form)");
+    assert.ok(cards.some((card) => card.kind === "rules" && card.answer === form.usage), form.id);
+    assert.ok(cards.some((card) => card.kind === "rules" && card.answer === form.formation), form.id);
+    assert.ok(cards.some((card) => card.answer.includes(form.example)), form.id);
+    assert.ok(cards.some((card) => card.kind === "forms"), form.id);
+    assert.ok(cards.every((card) => card.question && card.answer), form.id);
+  }
+  const check = (set, question, answer) => {
+    const cards = a.execute(`tensePracticeCards(conjugationSets.${set})`);
+    assert.ok(cards.some((card) => card.question.includes(question) && card.answer === answer), `${set}: ${question}`);
+  };
+  check("presente", "hablar – tú", "hablas");
+  check("presente", "tener – yo", "tengo");
+  check("continuo", "estar – nosotros/as", "estábamos");
+  check("continuo", "Gerundium von leer", "leyendo");
+  check("perfecto", "Partizip von hacer", "hecho");
+  check("futuroCompuesto", "reservar – tú", "habrás reservado");
+  check("futuroSimple", "Stamm von tener", "tendr-");
+});
+
+test("practises and filters tense cards without altering vocabulary progress", () => {
+  const a = app({ learningVersion: 3, grammarVocabularyVersion: 1, words: [
+    { spanish: "hola", german: "hallo", level: 2, interval: 3, reps: 2, dueAt: 123, source: "canvas" }
+  ], grammarNotes: [] });
+  const before = a.execute("JSON.stringify(state)");
+  a.execute("initTensePractice()");
+  assert.match(a.document.querySelector("#tense-practice-select").innerHTML, /Futuro compuesto/);
+  assert.match(a.document.querySelector("#tense-practice-question").textContent, /Wann verwendest du/);
+  assert.equal(a.document.querySelector("#tense-practice-answer").classList.contains("hidden"), true);
+  a.execute("tensePracticeRevealed = true; renderTensePractice()");
+  assert.equal(a.document.querySelector("#tense-practice-answer").classList.contains("hidden"), false);
+  a.execute("moveTensePractice(1)");
+  assert.match(a.document.querySelector("#tense-practice-question").textContent, /Wie bildest du/);
+  assert.equal(a.document.querySelector("#tense-practice-answer").classList.contains("hidden"), true);
+  a.document.querySelector("#tense-practice-select").value = "futuro-compuesto";
+  a.document.querySelector("#tense-practice-kind").value = "forms";
+  a.execute("resetTensePractice()");
+  assert.match(a.document.querySelector("#tense-practice-question").textContent, /Futuro compuesto: haber – yo/);
+  assert.equal(a.document.querySelector("#tense-practice-answer").textContent, "habré");
+  a.execute("moveTensePractice(-1)");
+  assert.equal(a.document.querySelector("#tense-practice-previous").disabled, true);
+  assert.equal(a.execute("JSON.stringify(state)"), before);
+});
+
 test("groups regular and irregular present-tense forms in one overview", () => {
   const a = app();
   a.execute("renderGrammar()");
